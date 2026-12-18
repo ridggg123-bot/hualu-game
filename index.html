@@ -21,6 +21,7 @@ button:disabled{filter:grayscale(.7) brightness(.75);cursor:not-allowed;box-shad
 @keyframes startPulse{0%,100%{transform:scale(1);box-shadow:0 10px 28px rgba(255,95,150,.55),inset 0 2px 0 #fffc}50%{transform:scale(1.03);box-shadow:0 14px 38px rgba(255,95,150,.85),inset 0 2px 0 #fffc}}
 .ic{width:25px;height:25px;vertical-align:-7px;margin-right:7px;filter:drop-shadow(0 1px 1px #0008)}.essence{font-size:1.05em;color:#ffe3a3;margin:.3em 0}
 #db{position:fixed;left:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);width:68px;height:68px;padding:0;margin:0;font-size:30px;border-radius:50%;opacity:.92;z-index:5}#mb{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);width:48px;height:48px;padding:0;margin:0;font-size:24px}label{display:block;text-align:left;margin:10px 4px}input[type=range]{padding:0;border:0;background:none;accent-color:#ff8fb1}
+#casualWin button{width:auto!important;flex:0 0 auto;margin:0!important;padding:8px 14px!important;font-size:15px!important}
 </style></head><body><canvas id="c"></canvas><button id="mb" hidden aria-label="開啟選單">☰</button><button id="db" hidden aria-label="衝刺">💨</button><div id="ui"><div id="box"></div></div>
 <script>
 const DB_URL='https://mingsing-2eed2-default-rtdb.asia-southeast1.firebasedatabase.app/'; // 在引號內貼上 Firebase Realtime Database 網址
@@ -1087,7 +1088,7 @@ else{board=[...board.filter(b=>b.name!==name_),{name:name_,power:v}].sort((a,b)=
 try{localStorage.setItem('hpower',JSON.stringify(board))}catch(e){}}}
 const rank=()=>'<h3>戰力值排行榜（僅帳號登錄，每 12 小時刷新）</h3>'+(board.length?'<ol id="rk">'+board.map(b=>`<li>${esc(b.name)}　戰力 ${b.power|0}</li>`).join('')+'</ol>':'<p id="rk">還沒有紀錄，來搶第一名。</p>');
 try{name_=localStorage.getItem('hname')||''}catch(e){}
-const NOTICE={version:'v3.2.1',date:'2026-12-18',items:['休閒地圖紙娃娃完美套用：裝備圖層依四方向與走路步伐貼合身體，武器握手擺動、鞋子交替、帽子貼頭、背向顯示背甲','個人風格化：稱號、頭像框、個人主頁、自訂簽名、擊殺特效、出生光環、表情貼圖、休閒地圖家園裝飾','進入主畫面前先顯示登入畫面：訪客模式／已有帳號／註冊帳號；戰力榜僅帳號登錄，每 12 小時刷新','所有怪物基礎強度調高：血量、數量、生成速度提升','休閒地圖聊天僅保存 1 分鐘，超過自動刪除','遊戲搬到 Muse 空間，訊息改為遊戲內彈窗顯示','升級時顯示 LV UP! 金字特效','Skin 小物件移到頭側，不再擋到名稱','修復休閒地圖改名打字時小人跟著移動、空白鍵打不進去','名稱名牌上移，不再被帽子擋到']};
+const NOTICE={version:'v3.2.2',date:'2026-12-18',items:['修復休閒地圖手機版：按鈕不再全寬擠掉地圖，男女/表情/離開改為小按鈕橫排','休閒地圖紙娃娃完美套用：裝備圖層依四方向與走路步伐貼合身體，武器握手擺動、鞋子交替、帽子貼頭、背向顯示背甲','個人風格化：稱號、頭像框、個人主頁、自訂簽名、擊殺特效、出生光環、表情貼圖、休閒地圖家園裝飾','進入主畫面前先顯示登入畫面：訪客模式／已有帳號／註冊帳號；戰力榜僅帳號登錄，每 12 小時刷新','所有怪物基礎強度調高：血量、數量、生成速度提升','休閒地圖聊天僅保存 1 分鐘，超過自動刪除','遊戲搬到 Muse 空間，訊息改為遊戲內彈窗顯示','升級時顯示 LV UP! 金字特效','Skin 小物件移到頭側，不再擋到名稱','修復休閒地圖改名打字時小人跟著移動、空白鍵打不進去']};
 let noticeShown=false;
 function showNotice(){if(noticeShown||!restoreDone)return;noticeShown=true;try{
 let hide='';try{hide=localStorage.getItem('hnotice')||''}catch(e){}
@@ -1155,7 +1156,7 @@ else{c2.fillStyle='#5da85f';c2.beginPath();c2.ellipse(0,8,44,14,0,0,7);c2.fill()
 c2.restore()}
 function casualMap(){const nEl=$('#n');if(nEl&&nEl.value.trim())name_=nEl.value.trim();
 const d=document.createElement('div');d.id='casualWin';
-d.style.cssText='position:fixed;inset:0;background:#0b2f28;z-index:97;display:flex;flex-direction:column';
+d.style.cssText='position:fixed;inset:0;background:#0b2f28;z-index:97;display:flex;flex-direction:column';d.id='casualWin';
 d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;color:#ffe3a3"><b>休閒地圖</b><span>拖曳或 WASD 移動</span><button onclick="casualExit()">離開</button></div>'+
 '<div style="display:flex;gap:6px;padding:0 10px 8px;align-items:center"><input id="casualName" maxlength="12" placeholder="休閒地圖顯示名稱" value="'+esc(meta.casualName||name_||'')+'" style="flex:1;min-width:0;font-size:16px;padding:10px 12px;border-radius:10px" oninput="meta.casualName=this.value.trim();saveMeta();casualPoll()"></div>'+
 '<div style="display:flex;gap:6px;padding:0 10px 8px;flex-wrap:wrap">'+CHIBI.map(([k,label])=>'<button onclick="setChibi(\''+k+'\')" style="padding:7px 12px;font-size:14px;'+(((meta.chibi==='noviceF'?'noviceF':'noviceM'))===k?'background:#ff8fb1;color:#4a1024;font-weight:800':'')+'">'+label+'</button>').join('')+'</div>'+
