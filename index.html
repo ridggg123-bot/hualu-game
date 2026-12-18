@@ -1088,7 +1088,7 @@ else{board=[...board.filter(b=>b.name!==name_),{name:name_,power:v}].sort((a,b)=
 try{localStorage.setItem('hpower',JSON.stringify(board))}catch(e){}}}
 const rank=()=>'<h3>戰力值排行榜（僅帳號登錄，每 12 小時刷新）</h3>'+(board.length?'<ol id="rk">'+board.map(b=>`<li>${esc(b.name)}　戰力 ${b.power|0}</li>`).join('')+'</ol>':'<p id="rk">還沒有紀錄，來搶第一名。</p>');
 try{name_=localStorage.getItem('hname')||''}catch(e){}
-const NOTICE={version:'v3.2.2',date:'2026-12-18',items:['修復休閒地圖手機版：按鈕不再全寬擠掉地圖，男女/表情/離開改為小按鈕橫排','休閒地圖紙娃娃完美套用：裝備圖層依四方向與走路步伐貼合身體，武器握手擺動、鞋子交替、帽子貼頭、背向顯示背甲','個人風格化：稱號、頭像框、個人主頁、自訂簽名、擊殺特效、出生光環、表情貼圖、休閒地圖家園裝飾','進入主畫面前先顯示登入畫面：訪客模式／已有帳號／註冊帳號；戰力榜僅帳號登錄，每 12 小時刷新','所有怪物基礎強度調高：血量、數量、生成速度提升','休閒地圖聊天僅保存 1 分鐘，超過自動刪除','遊戲搬到 Muse 空間，訊息改為遊戲內彈窗顯示','升級時顯示 LV UP! 金字特效','Skin 小物件移到頭側，不再擋到名稱','修復休閒地圖改名打字時小人跟著移動、空白鍵打不進去']};
+const NOTICE={version:'v3.2.3',date:'2026-12-18',items:['紙娃娃對齊修正：武器不再擋臉、披風收窄貼背、鞋子貼合腳底','修復休閒地圖手機版：按鈕不再全寬擠掉地圖，男女/表情/離開改為小按鈕橫排','休閒地圖紙娃娃完美套用：裝備圖層依四方向與走路步伐貼合身體，武器握手擺動、鞋子交替、帽子貼頭、背向顯示背甲','個人風格化：稱號、頭像框、個人主頁、自訂簽名、擊殺特效、出生光環、表情貼圖、休閒地圖家園裝飾','進入主畫面前先顯示登入畫面：訪客模式／已有帳號／註冊帳號；戰力榜僅帳號登錄，每 12 小時刷新','所有怪物基礎強度調高：血量、數量、生成速度提升','休閒地圖聊天僅保存 1 分鐘，超過自動刪除','遊戲搬到 Muse 空間，訊息改為遊戲內彈窗顯示','升級時顯示 LV UP! 金字特效','Skin 小物件移到頭側，不再擋到名稱']};
 let noticeShown=false;
 function showNotice(){if(noticeShown||!restoreDone)return;noticeShown=true;try{
 let hide='';try{hide=localStorage.getItem('hnotice')||''}catch(e){}
@@ -1190,8 +1190,8 @@ const eqMap=eqR||{};const rc=r=>RARITY[Math.max(0,Math.min(3,r))][1];
 c2.save();c2.translate(x,y-bob);c2.scale(.72,.72);
 c2.fillStyle='rgba(0,0,0,.24)';c2.beginPath();c2.ellipse(0,64+bob,34,8,0,0,7);c2.fill();
 if(eqMap.cloak>=0){c2.fillStyle=rc(eqMap.cloak);c2.globalAlpha=.8;c2.beginPath();
-c2.moveTo(-22,-34);c2.quadraticCurveTo(-56,14+Math.sin(t*3.4+x)*6,-42,62);
-c2.quadraticCurveTo(0,50,42,62);c2.quadraticCurveTo(56,14-Math.sin(t*3.4+x)*6,22,-34);
+c2.moveTo(-18,-30);c2.quadraticCurveTo(-40,16+Math.sin(t*3.4+x)*5,-30,60);
+c2.quadraticCurveTo(0,50,30,60);c2.quadraticCurveTo(40,16-Math.sin(t*3.4+x)*5,18,-30);
 c2.closePath();c2.fill();c2.globalAlpha=1}
 let img=chibiImg(chibi);
 if(WALK_FRAMES[chibi]){const dir=eqR&&eqR.__dir!==undefined?eqR.__dir:0;
@@ -1236,12 +1236,12 @@ if(eqMap.shoes>=0){c2.fillStyle=rc(eqMap.shoes);
 const sy1=63+(walk?Math.max(0,stepPh)*6:0),sy2=63+(walk?Math.max(0,-stepPh)*6:0);
 if(prof){c2.beginPath();c2.ellipse(side*8,sy1,13,5.5,0,0,7);c2.fill();
 c2.beginPath();c2.ellipse(-side*10,sy2,12,5,0,0,7);c2.fill()}
-else{c2.beginPath();c2.ellipse(-13,sy1,12,5.5,0,0,7);c2.fill();
-c2.beginPath();c2.ellipse(13,sy2,12,5.5,0,0,7);c2.fill()}}
+else{c2.beginPath();c2.ellipse(-11,sy1-2,9,4.4,0,0,7);c2.fill();
+c2.beginPath();c2.ellipse(11,sy2-2,9,4.4,0,0,7);c2.fill()}}
 // 武器：握在手上，依方向換邊、走路擺動，背向在身後
 if(eqMap.weapon>=0){c2.save();
-const hx=prof?side*30:38, hy=16+(walk?Math.sin(t*11)*4:0);
-c2.translate(hx,hy);c2.rotate(side*(-.5+swing));
+const hx=prof?side*34:44, hy=22+(walk?Math.sin(t*11)*4:0);
+c2.translate(hx,hy);c2.rotate(side*(.42+swing*.5));
 c2.shadowColor=rc(eqMap.weapon);c2.shadowBlur=eqMap.weapon>=2?16:7;
 const bg2=c2.createLinearGradient(0,0,0,-62);bg2.addColorStop(0,rc(eqMap.weapon));bg2.addColorStop(1,'#ffffff');
 c2.fillStyle=bg2;c2.beginPath();c2.moveTo(-3.4,0);c2.lineTo(-1.6,-56);c2.lineTo(2.2,-64);c2.lineTo(3.6,-54);c2.lineTo(3.4,0);c2.closePath();c2.fill();
