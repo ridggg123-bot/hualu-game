@@ -628,6 +628,14 @@ function buyItem(id){const it=SHOP_ITEMS.find(k=>k[0]===id),price=shopPrice('ite
 if(meta.essence<price)return;meta.essence-=price;meta.inv[id]=(meta.inv[id]||0)+1;saveMeta();sfx('item');shopUI()}
 function useRename(){if(!(meta.inv.rename>0))return;const el=document.querySelector('#renameIn');const v=el?el.value.trim():'';
 if(!v){hAlert('請輸入新名稱');return}meta.inv.rename--;name_=v;meta.nameLocked=1;try{localStorage.setItem('hname',v)}catch(e){}saveMeta(true);submitPower();hAlert('改名成功：'+v);shopUI()}
+function renameWin(){if(!(meta.inv.rename>0))return;const d=document.createElement('div');d.id='renameWin';
+d.style.cssText='position:fixed;inset:0;background:rgba(4,20,16,.66);display:flex;align-items:center;justify-content:center;z-index:99;padding:18px;box-sizing:border-box';
+d.innerHTML='<div style="background:linear-gradient(160deg,#175645,#0b2f28);border:2px solid #ffd23f;border-radius:18px;max-width:420px;width:100%;padding:20px;color:#fff8ec;text-align:center"><h2 style="margin-top:0;color:#ffe3a3">使用改名卡</h2><p>目前名稱：'+esc(name_||'')+'（持有改名卡 x'+meta.inv.rename+'）</p><input id="renameIn2" maxlength="10" placeholder="輸入新名稱" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px"><button onclick="useRename2()" style="width:100%;margin-top:10px">確認改名</button><button onclick="document.querySelector(\'#renameWin\').remove()" style="width:100%">取消</button></div>';
+document.body.appendChild(d)}
+function useRename2(){const el=document.querySelector('#renameIn2');const v=el?el.value.trim():'';
+if(!v){hAlert('請輸入新名稱');return}if(!(meta.inv.rename>0))return;meta.inv.rename--;name_=v;meta.nameLocked=1;
+try{localStorage.setItem('hname',v)}catch(e){}saveMeta(true);submitPower();
+const w=document.querySelector('#renameWin');if(w)w.remove();hAlert('改名成功：'+v);equipUI()}
 function toggleUse(id){if(id==='rename')return;if(!(meta.inv[id]>0))return;meta.use[id]=meta.use[id]?0:1;saveMeta();shopUI()}
 function buyEquipBox(){if(meta.essence<400)return;meta.essence-=400;const it=genEquip(1);meta.bag.push(it);
 gachaMsg='裝備寶箱開出'+RARITY[it.rarity][0]+'【'+it.name+'】（'+statText(it)+'），已放入背包';saveMeta();sfx('level');shopUI()}
@@ -689,6 +697,9 @@ ui('<h1>裝備背包</h1>'+tabBar('equip')+
 '<p class="essence">戰力值：'+powerValue()+'　背包 '+meta.bag.length+' 件</p><h3>身上裝備（點選更換）</h3><div class="grid">'+
 SLOTS.map(([slot,label])=>{const it=meta.bag.find(b=>b.id===meta.equipped[slot]);
 return `<button onclick="equipSlotUI('${slot}')"><b>${icon(slot)}${label}：${it?it.name+' <span style="background:#ffd23f;color:#4a2a08;border-radius:6px;padding:1px 7px">E 已裝上</span>':'（空）'}</b><small>${it?'<span style="color:'+RARITY[it.rarity][1]+'">'+RARITY[it.rarity][0]+'</span> '+statText(it):'點選選擇裝備'}</small></button>`}).join('')+'</div>'+
+'<h3>背包道具</h3><div class="grid">'+SHOP_ITEMS.map(([id,name])=>{const c=meta.inv[id]||0;
+return id==='rename'?`<button ${c>0?'':'disabled'} onclick="renameWin()" style="border-color:#ffd23f"><b>改名卡</b> x${c}<small>${c>0?'點選更改角色名稱':'商城購買 50000 金幣'}</small></button>`
+:`<button disabled><b>${name}</b> x${c}<small>商城啟用後下一局使用</small></button>`}).join('')+'</div>'+
 '<p>裝備總加成：'+(Object.keys(es).length?Object.entries(es).map(([k,v])=>STAT_LABEL[k]+' +'+v+(k==='crit'?'%':'')).join('、'):'無')+'</p>'+
 '<div style="text-align:left;border:1px solid #3a6a5c;border-radius:12px;padding:10px 14px"><b>素質說明</b><br>'+
 Object.entries(STAT_DESC).map(([k,d])=>STAT_LABEL[k]+'：'+d).join('<br>')+'</div>')}
@@ -905,8 +916,12 @@ function redeemUI(){ui('<h1>兌換碼</h1>'+tabBar('redeem')+
 function shopUI(){const sale=saleOf();
 ui('<h1>商城</h1>'+tabBar('shop')+'<div style="position:sticky;top:0;background:#0b2f28f2;border:2px solid #ffe3a3;border-radius:14px;padding:10px 14px;margin-bottom:10px;z-index:2"><span style="font-size:19px;font-weight:800;color:#ffe3a3">現有金幣：'+meta.essence+'</span><span style="margin-left:14px">戰力值：'+powerValue()+'</span><div style="font-size:12px;opacity:.8;margin-top:2px">價格綠色＝買得起，紅色＝金幣不足（會顯示還差多少）</div></div>'+
 '<button '+(meta.lastGift===todayStr()?'disabled':'')+' onclick="claimGift()">每日免費禮包'+(meta.lastGift===todayStr()?'（今日已領）':'（金幣 +60）')+'</button>'+
-'<p>今日特價：'+sale[2]+' 七折</p>'+skinUI()+
-'<h3>消耗道具</h3><div class="grid">'+SHOP_ITEMS.map(([id,name,price,desc])=>{const pr=shopPrice('item',id,price);
+'<p>今日特價：'+sale[2]+' 七折</p>'+
+'<h3>改名卡</h3><div style="border:2px solid #ffd23f;border-radius:14px;padding:12px;background:#0006"><b>改名卡</b>（持有 '+(meta.inv.rename||0)+'）<small style="display:block">角色名稱首次設定後鎖定，使用改名卡可更改一次｜'+need(50000)+'</small>'+
+'<button '+(meta.essence<50000?'disabled':'')+' onclick="buyItem(\'rename\')">購買改名卡（50000 金幣）</button>'+
+'<input id="renameIn" maxlength="10" placeholder="輸入新名稱" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;margin-top:6px">'+
+'<button '+((meta.inv.rename||0)>0?'':'disabled')+' onclick="useRename()">使用改名卡改名</button></div>'+skinUI()+
+'<h3>消耗道具</h3><div class="grid">'+SHOP_ITEMS.filter(k=>k[0]!=='rename').map(([id,name,price,desc])=>{const pr=shopPrice('item',id,price);
 return `<button ${meta.essence<pr?'disabled':''} onclick="buyItem('${id}')"><b>${icon(id)}${name}</b>（持有 ${meta.inv[id]||0}）<small>${desc}｜${need(pr)}${pr<price?'（特價）':''}</small></button>`+
 id==='rename'?`<span><input id="renameIn" maxlength="10" placeholder="輸入新名稱" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px"><button ${meta.inv[id]>0?'':'disabled'} onclick="useRename()">使用改名卡</button></span>`:`<button ${meta.inv[id]>0?'':'disabled'} onclick="toggleUse('${id}')">${name}：${meta.use[id]?'下一局使用':'未啟用'}<small>點選切換</small></button>`}).join('')+'</div>'+
 '<h3>裝備寶箱</h3>'+(gachaMsg?'<p>'+gachaMsg+'</p>':'')+
@@ -1107,7 +1122,7 @@ else{board=[...board.filter(b=>b.name!==name_),{name:name_,power:v}].sort((a,b)=
 try{localStorage.setItem('hpower',JSON.stringify(board))}catch(e){}}}
 const rank=()=>'<h3>戰力值排行榜（僅帳號登錄，每 12 小時刷新）</h3>'+(board.length?'<ol id="rk">'+board.map(b=>`<li>${esc(b.name)}　戰力 ${b.power|0}</li>`).join('')+'</ol>':'<p id="rk">還沒有紀錄，來搶第一名。</p>');
 try{name_=localStorage.getItem('hname')||''}catch(e){}
-const NOTICE={version:'v3.7.2',date:'2026-12-18',items:['主畫面背景換上老上海街景手繪美術圖','技能每次提升明顯強化：傷害+35%、特效放大、冷卻縮短，MAX 再大幅提升','全部技能與 MAX 技能套用手繪特效美術圖','全部小怪、菁英怪與魔王重新製作八方向美術，依移動方向轉向','新 Skin：巫女花露、星夜晚禮服（八方向，裝備後所有角色外觀同步）；大蚊王/蟑螂魔王八方向；客廳/廟口/夜市/溫泉場景美術','怪物血量、傷害、數量再提高；回血道具掉落降低','角色受傷與死亡姿勢恢復顯示（八方向僅用於移動）','遊戲難度與自選關卡改為按下開始冒險後選擇','八方向走路自然化：移除傾斜扭曲，改步伐上下律動與輕微搖擺','角色名稱首次設定後鎖定不可更改；商城新增改名卡 50000 金幣']};
+const NOTICE={version:'v3.7.4',date:'2026-12-18',items:['背包顯示持有道具，點選改名卡可直接更改角色名稱','改名卡移至商城上方獨立專區，購買與改名功能實裝','主畫面背景換上老上海街景手繪美術圖','技能每次提升明顯強化：傷害+35%、特效放大、冷卻縮短，MAX 再大幅提升','全部技能與 MAX 技能套用手繪特效美術圖','全部小怪、菁英怪與魔王重新製作八方向美術，依移動方向轉向','新 Skin：巫女花露、星夜晚禮服（八方向，裝備後所有角色外觀同步）；大蚊王/蟑螂魔王八方向；客廳/廟口/夜市/溫泉場景美術','怪物血量、傷害、數量再提高；回血道具掉落降低','角色受傷與死亡姿勢恢復顯示（八方向僅用於移動）','遊戲難度與自選關卡改為按下開始冒險後選擇']};
 let noticeShown=false;
 function showNotice(){if(noticeShown||!restoreDone)return;noticeShown=true;try{
 let hide='';try{hide=localStorage.getItem('hnotice')||''}catch(e){}
