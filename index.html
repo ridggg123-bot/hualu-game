@@ -594,8 +594,9 @@ const mul=k=>DIFF[k][1][cfg[k]??1][1],dlabel=k=>`${DIFF[k][0]}：${DIFF[k][1][cf
 const DIFFLEVELS=[['簡單',.7,.8,.8],['普通',1,1,1],['困難',1.5,1.25,1.5],['地獄',2.2,1.5,2.2],['煉獄',3.2,1.8,3.5]];
 const DUNGEONS=[['自由冒險（場景輪換）',-1,'每分鐘輪換場景'],['阿嬤家客廳',0,'新手推薦'],['熱鬧廟口',2,'怪物密集'],['夜市巷口',4,'金幣 +30%'],['溫泉旅館',8,'回復泉較多'],['漁港碼頭',9,'高難度高掉落'],['魔王巢穴',5,'魔王每 90 秒來襲，獎勵雙倍']];
 function diffDungeonUI(){const dl=cfg.diffLevel??1,dn=cfg.dungeon??0;
-return '<h3>遊戲難度</h3><div class="grid">'+DIFFLEVELS.map((d,i)=>'<button onclick="set(\'diffLevel\','+i+');home()" style="'+(dl===i?'background:#ff8fb1;color:#4a1024;font-weight:800':'')+'"><b>'+d[0]+'</b><small>怪物強度 x'+d[1]+'｜獎勵 x'+d[3]+'</small></button>').join('')+'</div>'+
-'<h3>自選副本</h3><div class="grid">'+DUNGEONS.map((d,i)=>'<button onclick="set(\'dungeon\','+i+');home()" style="'+(dn===i?'background:#ff8fb1;color:#4a1024;font-weight:800':'')+'"><b>'+d[0]+'</b><small>'+d[2]+'</small></button>').join('')+'</div>'}
+return '<h3>遊戲難度</h3><div class="grid">'+DIFFLEVELS.map((d,i)=>'<button onclick="set(\'diffLevel\','+i+');diffSelect()" style="'+(dl===i?'background:#ff8fb1;color:#4a1024;font-weight:800':'')+'"><b>'+d[0]+'</b><small>怪物強度 x'+d[1]+'｜獎勵 x'+d[3]+'</small></button>').join('')+'</div>'+
+'<h3>自選副本</h3><div class="grid">'+DUNGEONS.map((d,i)=>'<button onclick="set(\'dungeon\','+i+');diffSelect()" style="'+(dn===i?'background:#ff8fb1;color:#4a1024;font-weight:800':'')+'"><b>'+d[0]+'</b><small>'+d[2]+'</small></button>').join('')+'</div>'}
+function diffSelect(){const nEl=$('#n');if(nEl&&nEl.value.trim())name_=nEl.value.trim();ui('<h1>選擇難度與關卡</h1>'+diffDungeonUI()+'<button class="startBtn" onclick="begin()">出發冒險</button><button onclick="home()">返回主畫面</button>')}
 const diffBtns=()=>Object.keys(DIFF).map(k=>`<button onclick="set('${k}',((cfg.${k}??1)+1)%4);this.textContent=dlabel('${k}')">${dlabel(k)}</button>`).join('');
 const META={hp:['體力上限','每級 +10'],power:['香氣傷害','每級 +1'],speed:['舞步速度','每級 +8'],mag:['香氣磁吸','每級 +22 範圍'],armor:['清涼護體','每級 減傷 4%'],regen:['花露滋養','每級 每秒回復 1']};
 let meta={essence:0,lv:{},eq:{},ach:{},stats:{kills:0,boss:0,best:0,combo:0,elite:0},dex:{},daily:null,skins:{pink:1},skin:'pink'};
@@ -1096,7 +1097,7 @@ else{board=[...board.filter(b=>b.name!==name_),{name:name_,power:v}].sort((a,b)=
 try{localStorage.setItem('hpower',JSON.stringify(board))}catch(e){}}}
 const rank=()=>'<h3>戰力值排行榜（僅帳號登錄，每 12 小時刷新）</h3>'+(board.length?'<ol id="rk">'+board.map(b=>`<li>${esc(b.name)}　戰力 ${b.power|0}</li>`).join('')+'</ol>':'<p id="rk">還沒有紀錄，來搶第一名。</p>');
 try{name_=localStorage.getItem('hname')||''}catch(e){}
-const NOTICE={version:'v3.4.2',date:'2026-12-18',items:['八方向走路自然化：移除傾斜扭曲，改步伐上下律動與輕微搖擺','角色名稱首次設定後鎖定不可更改；商城新增改名卡 50000 金幣','花露少女與 MSLS 新增八方向移動圖，依移動方向轉向；受傷時同方向圖閃爍表現','關卡拾取金幣改為當局累積，結算時才加入主畫面金幣','完整功能檢查修復：個人主頁黃金頭像框顯示、移除殘留戰績圖程式','完全移除生成戰績圖功能','結算畫面簡化：只顯示戰績與獎勵，再玩一次／返回主畫面','休閒地圖移除紙娃娃裝備顯示，角色恢復乾淨初心者造型','新增遊戲難度（簡單/普通/困難/地獄/煉獄，獎勵倍率）與自選副本（7 種，含魔王巢穴）','紙娃娃對齊修正：武器不再擋臉、披風收窄貼背、鞋子貼合腳底']};
+const NOTICE={version:'v3.4.3',date:'2026-12-18',items:['遊戲難度與自選關卡改為按下開始冒險後選擇','八方向走路自然化：移除傾斜扭曲，改步伐上下律動與輕微搖擺','角色名稱首次設定後鎖定不可更改；商城新增改名卡 50000 金幣','花露少女與 MSLS 新增八方向移動圖，依移動方向轉向；受傷時同方向圖閃爍表現','關卡拾取金幣改為當局累積，結算時才加入主畫面金幣','完整功能檢查修復：個人主頁黃金頭像框顯示、移除殘留戰績圖程式','完全移除生成戰績圖功能','結算畫面簡化：只顯示戰績與獎勵，再玩一次／返回主畫面','休閒地圖移除紙娃娃裝備顯示，角色恢復乾淨初心者造型','新增遊戲難度（簡單/普通/困難/地獄/煉獄，獎勵倍率）與自選副本（7 種，含魔王巢穴）']};
 let noticeShown=false;
 function showNotice(){if(noticeShown||!restoreDone)return;noticeShown=true;try{
 let hide='';try{hide=localStorage.getItem('hnotice')||''}catch(e){}
@@ -1125,7 +1126,7 @@ function loginGate(){ui('<h1>花露大掃蕩</h1><p>明星花露水主題割草�
 '<button onclick="loginAccount()">登入帳號</button>'+
 '<h3>註冊帳號</h3><p>註冊後角色資料綁定帳號，換裝置登入即可還原，並可登錄戰力榜。</p>'+
 '<button onclick="registerAccount()">註冊帳號</button>'))}
-function home(end){if(!entered&&!end){loginGate();return}ui(`<h1>花露大掃蕩</h1>${tabBar('home')}<p class="essence">${icon('essence')}金幣：${meta.essence}　主等級 Lv.${meta.char.lv}　戰力值：${powerValue()}</p>${end||'<p>拖曳畫面或用 WASD／方向鍵移動，香氣會自動攻擊。場景每分鐘輪換、怪物越來越強，每 3 分鐘魔王來襲；按空白鍵或右下按鈕可衝刺閃避，撐得越久越厲害。</p>'}<input id="n" maxlength="10" placeholder="你的暱稱（設定後不可更改，改名需改名卡）" value="${esc(name_)}" ${meta.nameLocked?'disabled':''}>${meta.nameLocked?'<p>角色名稱已鎖定，改名請到商城購買改名卡（50000 金幣）</p>':''}${diffDungeonUI()}<button class="startBtn" onclick="begin()">${end?'再玩一次':'開始冒險'}</button>
+function home(end){if(!entered&&!end){loginGate();return}ui(`<h1>花露大掃蕩</h1>${tabBar('home')}<p class="essence">${icon('essence')}金幣：${meta.essence}　主等級 Lv.${meta.char.lv}　戰力值：${powerValue()}</p>${end||'<p>拖曳畫面或用 WASD／方向鍵移動，香氣會自動攻擊。場景每分鐘輪換、怪物越來越強，每 3 分鐘魔王來襲；按空白鍵或右下按鈕可衝刺閃避，撐得越久越厲害。</p>'}<input id="n" maxlength="10" placeholder="你的暱稱（設定後不可更改，改名需改名卡）" value="${esc(name_)}" ${meta.nameLocked?'disabled':''}>${meta.nameLocked?'<p>角色名稱已鎖定，改名請到商城購買改名卡（50000 金幣）</p>':''}<button class="startBtn" onclick="diffSelect()">${end?'再玩一次':'開始冒險'}</button>
 <button onclick="profileUI()">個人主頁（稱號／簽名）</button><button onclick="casualMap()">休閒地圖（小泥人聊天）</button><button onclick="dexUI()">怪物圖鑑（${Object.keys(meta.dex).length} / 13）</button>
 <h3>每日任務</h3>${dailyQuests().quests.map((q,i)=>`<button ${q.prog>=q.target&&!q.claimed?'':'disabled'} onclick="claimDaily(${i})">${q.label} ${Math.min(q.prog,q.target)} / ${q.target}${q.claimed?'（已領取）':q.prog>=q.target?'（領取金幣 +40）':''}</button>`).join('')}
 <h3>成就 ${Object.keys(meta.ach).length} / ${ACH.length}</h3><p>${ACH.map(a=>meta.ach[a[0]]?'★ '+a[1]:'☆ '+a[2]).join('<br>')}</p><div id="lb">${rank()}</div>`);showNotice()}
