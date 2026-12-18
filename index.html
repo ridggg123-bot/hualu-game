@@ -742,7 +742,7 @@ desc='<b>'+icon(id)+nm+'</b> x'+(meta.inv[id]||0)+'<br><small>'+(id==='rename'?'
 ui('<h1>裝備背包</h1>'+tabBar('equip')+
 '<p class="essence">戰力值：'+powerValue()+'　背包 '+meta.bag.length+' 件</p>'+
 '<div style="border:2px solid #ffe3a3;border-radius:14px;padding:10px 14px;margin-bottom:10px;text-align:left">'+desc+'</div>'+
-'<h3>裝備</h3><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">'+(bagCells||'<p>尚無裝備</p>')+'</div>'+
+'<button style="width:100%;margin-bottom:8px;background:linear-gradient(135deg,#ffd23f,#ff8a3a);color:#3a1503;font-weight:900" onclick="recycleAll()">一鍵回收（賣出所有未裝備）</button><h3>裝備</h3><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">'+(bagCells||'<p>尚無裝備</p>')+'</div>'+
 '<h3>背包道具</h3><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">'+itemCells+'</div>'+
 '<p>裝備總加成：'+(Object.keys(es).length?Object.entries(es).map(([k,v])=>STAT_LABEL[k]+' +'+v+(k==='crit'?'%':'')).join('、'):'無')+'</p>')}
 function equipSlotUI(slot){const label=SLOTS.find(x=>x[0]===slot)[1];
@@ -1176,7 +1176,7 @@ else{board=[...board.filter(b=>b.name!==name_),{name:name_,power:v}].sort((a,b)=
 try{localStorage.setItem('hpower',JSON.stringify(board))}catch(e){}}}
 const rank=()=>'<h3>戰力值排行榜（僅帳號登錄，每 12 小時刷新）</h3>'+(board.length?'<ol id="rk">'+board.map(b=>`<li>${esc(b.name)}　戰力 ${b.power|0}</li>`).join('')+'</ol>':'<p id="rk">還沒有紀錄，來搶第一名。</p>');
 try{name_=localStorage.getItem('hname')||''}catch(e){}
-const NOTICE={version:'v4.0.1',date:'2026-12-18',items:['裝備圖示綠箭頭顯示提升、一鍵回收未裝備裝備','修復共通技能 NaN 並實裝效果、移除黃金造型舊王冠與披風破圖','移除休閒地圖選項與相關功能、家園裝飾道具','裝備稀有度掉落率：史詩3%、傳說1%、神話0.5%','稀有度六色外框：白普通/綠優良/藍稀有/紅史詩/紫傳說/橙神話','裝備欄改圖示格：點一次看描述、點兩下裝備顯示 E','修復角色名稱跳回預設：名稱遺失可免費重新輸入一次並永久保存','效能優化：降低粒子與陰影負擔、解析度倍率上限，電腦版更流暢','BUFF 欄移到人物狀態欄下方，點選查看','底下 BUFF 欄可點選查看目前技能與 BUFF 等級']};
+const NOTICE={version:'v4.0.2',date:'2026-12-18',items:['一鍵回收按鈕放在裝備欄上方（金色按鈕）','裝備圖示綠箭頭顯示提升、一鍵回收未裝備裝備','修復共通技能 NaN 並實裝效果、移除黃金造型舊王冠與披風破圖','移除休閒地圖選項與相關功能、家園裝飾道具','裝備稀有度掉落率：史詩3%、傳說1%、神話0.5%','稀有度六色外框：白普通/綠優良/藍稀有/紅史詩/紫傳說/橙神話','裝備欄改圖示格：點一次看描述、點兩下裝備顯示 E','修復角色名稱跳回預設：名稱遺失可免費重新輸入一次並永久保存','效能優化：降低粒子與陰影負擔、解析度倍率上限，電腦版更流暢','BUFF 欄移到人物狀態欄下方，點選查看']};
 let noticeShown=false;
 function showNotice(){if(noticeShown||!restoreDone)return;noticeShown=true;try{
 let hide='';try{hide=localStorage.getItem('hnotice')||''}catch(e){}
