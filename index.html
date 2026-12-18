@@ -1066,7 +1066,7 @@ else{board=[...board.filter(b=>b.name!==name_),{name:name_,power:v}].sort((a,b)=
 try{localStorage.setItem('hpower',JSON.stringify(board))}catch(e){}}}
 const rank=()=>'<h3>戰力值排行榜</h3>'+(board.length?'<ol id="rk">'+board.map(b=>`<li>${esc(b.name)}　戰力 ${b.power|0}</li>`).join('')+'</ol>':'<p id="rk">還沒有紀錄，來搶第一名。</p>');
 try{name_=localStorage.getItem('hname')||''}catch(e){}
-const NOTICE={version:'v3.0.6',date:'2026-12-18',items:['休閒地圖聊天僅保存 1 分鐘，超過自動刪除','遊戲搬到 Muse 空間，訊息改為遊戲內彈窗顯示','升級時顯示 LV UP! 金字特效','Skin 小物件移到頭側，不再擋到名稱','修復休閒地圖改名打字時小人跟著移動、空白鍵打不進去','名稱名牌上移，不再被帽子擋到','修復 MSLS 無法套用 Skin，深綠禮服可換色','休閒地圖顯示持有武器與全身裝備效果，武器依稀有度發光','休閒地圖可即時修改顯示名稱，僅在休閒地圖顯示','修復初心者人物右邊直線切邊，重新裁切走路圖']};
+const NOTICE={version:'v3.0.7',date:'2026-12-18',items:['所有怪物基礎強度調高：血量、數量、生成速度提升','休閒地圖聊天僅保存 1 分鐘，超過自動刪除','遊戲搬到 Muse 空間，訊息改為遊戲內彈窗顯示','升級時顯示 LV UP! 金字特效','Skin 小物件移到頭側，不再擋到名稱','修復休閒地圖改名打字時小人跟著移動、空白鍵打不進去','名稱名牌上移，不再被帽子擋到','修復 MSLS 無法套用 Skin，深綠禮服可換色','休閒地圖顯示持有武器與全身裝備效果，武器依稀有度發光','休閒地圖可即時修改顯示名稱，僅在休閒地圖顯示']};
 let noticeShown=false;
 function showNotice(){if(noticeShown||!restoreDone)return;noticeShown=true;try{
 let hide='';try{hide=localStorage.getItem('hnotice')||''}catch(e){}
@@ -1308,7 +1308,7 @@ g2.fillText('得分 '+s+'　清掃 '+g.kill+' 隻　存活 '+(g.t/60|0)+' 分 '+
 const a=document.createElement('a');a.download='花露大掃蕩戰績.png';a.href=c.toDataURL('image/png');a.click()}
 const guestMode=()=>team.code&&!team.host;
 function add(boss,mini){if(guestMode())return;const a=R()*7,d=Math.min(Math.hypot(W,H)/2/zoom()+40,760),z=Math.max(0,g.stage),k=KIND[z][R()*KIND[z].length|0];
-const sc=(1.25+g.t/150)*(g.hell?1.8:1)*(g.raid?1.9:1)*(team.code?1+(teamCount()-1)*.45:1),f={id:'f'+Date.now().toString(36)+(R()*1e7|0),x:g.x+Math.cos(a)*d,y:g.y+Math.sin(a)*d,e:k[0],hp:(k[1]+z*.7)*sc,v:(k[2]+R()*15)*(1+Math.min(.45,g.t/900))*(g.hell?1.15:1),r:k[3],fly:k[4],hit:0,ph:R()*7,cd:1+R()*2};
+const sc=(2.1+g.t/110)*(g.hell?1.8:1)*(g.raid?1.9:1)*(team.code?1+(teamCount()-1)*.45:1),f={id:'f'+Date.now().toString(36)+(R()*1e7|0),x:g.x+Math.cos(a)*d,y:g.y+Math.sin(a)*d,e:k[0],hp:(k[1]+z*.7)*sc,v:(k[2]+R()*15)*(1+Math.min(.45,g.t/900))*(g.hell?1.15:1),r:k[3],fly:k[4],hit:0,ph:R()*7,cd:1+R()*2};
 if(mini)Object.assign(f,{e:mini[1],hp:(35+z*25)*sc,v:68,r:30,mini:1,name:mini[2],fly:0});
 if(boss){const bk=BOSS_KIND[g.bossN%BOSS_KIND.length];Object.assign(f,{e:bk[0],name:bk[1]+(g.bossN?' Lv.'+(g.bossN+1):''),hp:240*Math.pow(1.75,g.bossN),v:58+g.bossN*4,r:54,boss:1,fly:bk[0]==='🦟'||bk[0]==='🐝'||bk[0]==='👻'||bk[0]==='🪰'?1:0,cd:3})}
 if(!boss&&!mini&&g.t>35&&R()<.045){f.elite=1;f.affix=['加速','護盾','分裂'][R()*3|0];f.hp*=6;f.r*=1.35;
@@ -1333,7 +1333,7 @@ weapons(dt);block(g,16);g.face2+=(g.face-g.face2)*Math.min(1,dt*14);g.poseT-=dt;
 if(MINI[g.mini]&&g.t>MINI[g.mini][0])add(false,MINI[g.mini++]);
 else if(g.t>g.nextMini){g.nextMini=g.t+80;add(false,MINI[g.miniN++%MINI.length])}
 if(g.t>=g.nextBoss){g.nextBoss+=g.raid?120:180;add(true);g.bossIntro=2.4;g.bossName=g.boss?g.boss.name:'';g.bossN++;g.msg=0;boom(g.x,g.y,260,'#ff2a4d',10);sfx('boom')}
-g.spawn-=dt;if(g.spawn<0&&g.foes.length<190*Math.max(1,mul('num')*.7)){g.spawn=Math.max(.08,(.52-g.t/650)/(g.hell?1.35:1)/(g.raid?1.45:1))/mul('num');add()}
+g.spawn-=dt;if(g.spawn<0&&g.foes.length<230*Math.max(1,mul('num')*.7)){g.spawn=Math.max(.06,(.38-g.t/650)/(g.hell?1.35:1)/(g.raid?1.45:1))/mul('num');add()}
 g.cd-=dt;const rad=(55+g.ring*18+(g.intBonus||0))*(g.evo.ring?1.6:1);
 if(g.cd<0){g.cd=Math.max(.35,.9-g.rate*.1);g.puff=.3;impactRing(g.x,g.y,rad,'#ff9fbd');
 for(let i=0;i<7;i++){const a=R()*6.283;g.parts.push({x:g.x+Math.cos(a)*rad*.85,y:g.y+Math.sin(a)*rad*.6,vx:Math.cos(a)*70,vy:Math.sin(a)*70-24,life:.55,c:'#ffb7cf',rot:R()*7,vr:6,kind:'petal'})}
@@ -1360,7 +1360,7 @@ if(g.red&&R()<dt*24){const hpt=g.hearts[R()*g.hearts.length|0];g.parts.push({x:h
 for(const f of g.foes){let dx=g.x-f.x,dy=g.y-f.y,d=Math.hypot(dx,dy)||1;
 if(guestMode()){f.age=(f.age||0)+dt;f.flash=Math.max(0,(f.flash||0)-dt);f.hit-=dt;
 if(f.hit<0&&g.hearts.some(([a,b])=>Math.hypot(f.x-a,f.y-b)<f.r+14)){dmg(f,2+g.power,'#ff6f9f');f.hit=.4}
-if(d<f.r+18&&g.iframes<=0){g.hp-=(f.boss?30:f.mini?18:8)*dt*(1-Math.min(.4,(g.armor||0)*.04));g.hurt=.2}
+if(d<f.r+18&&g.iframes<=0){g.hp-=(f.boss?42:f.mini?26:13)*dt*(1-Math.min(.4,(g.armor||0)*.04));g.hurt=.2}
 continue}
 if(d>1050&&!f.boss&&!f.mini){const a=R()*7,dd=Math.min(Math.hypot(W,H)/2/zoom()+50,760);f.x=g.x+Math.cos(a)*dd;f.y=g.y+Math.sin(a)*dd;dx=g.x-f.x;dy=g.y-f.y;d=Math.hypot(dx,dy)||1}
 let vx=dx/d,vy=dy/d,vm=(f.boss?(d>700?3:d>420?1.95:1.1)*(f.hp<f.max*.3?1.5:1):d>620?1.35:1)*(g.event&&g.event.k==='rage'&&g.t<g.event.until&&!f.boss?1.3:1);f.cd-=dt;
@@ -1375,7 +1375,7 @@ if(!f.fly&&!f.boss&&f.e!=='👻')block(f,f.r*.6);
 if(f.boss&&f.hp<f.max*.3&&!f.enraged){f.enraged=1;g.note='魔王狂暴了！';g.noteT=2.5;boom(f.x,f.y,200,'#ff2a4d',10)}
 if(f.boss&&f.cd<0){f.cd=f.enraged?2.6:4.5;if(d<520)f.charge=.45;if(g.foes.length<165)for(let i=0;i<6+g.bossN*2;i++)add();if(g.bossN>0)for(let i=0;i<8;i++){const a2=i/8*6.283;g.eshots.push({x:f.x,y:f.y,vx:Math.cos(a2)*190,vy:Math.sin(a2)*190,life:2.4})}}
 if(f.hit<0&&g.hearts.some(([a,b])=>Math.hypot(f.x-a,f.y-b)<f.r+14)){dmg(f,2+g.power,'#ff6f9f');f.hit=.4}
-if(d<f.r+18&&g.iframes<=0){g.hp-=(f.boss?30:f.mini?18:8)*dt*(1-Math.min(.4,(g.armor||0)*.04));g.hurt=.2}}
+if(d<f.r+18&&g.iframes<=0){g.hp-=(f.boss?42:f.mini?26:13)*dt*(1-Math.min(.4,(g.armor||0)*.04));g.hurt=.2}}
 for(const b of g.eshots){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(g.iframes<=0&&Math.hypot(b.x-g.x,b.y-g.y)<24){g.hp-=7*(1-Math.min(.4,(g.armor||0)*.04));g.hurt=.25;b.life=0;fx(g.x,g.y,'#9bbf4a',6)}}
 g.eshots=g.eshots.filter(b=>b.life>0);
 g.foes=g.foes.filter(f=>{if(f.hp>0)return true;g.kill++;g.combo++;g.comboT=3;meta.dex[f.e]=1;if(g.combo>meta.stats.combo)meta.stats.combo=g.combo;
