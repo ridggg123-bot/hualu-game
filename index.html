@@ -590,6 +590,11 @@ let confirm_=0;
 const VIEW=[['近',.85],['標準',.62],['遠',.48]],zoom=()=>VIEW[cfg.view??1][1],vlabel=()=>'視野：'+VIEW[cfg.view??1][0];
 const DIFF={num:['怪物數量',[['少',.6],['普通',1],['多',1.8],['爆量',3]]],spd:['怪物速度',[['慢',.75],['普通',1],['快',1.3],['極快',1.65]]]};
 const mul=k=>DIFF[k][1][cfg[k]??1][1],dlabel=k=>`${DIFF[k][0]}：${DIFF[k][1][cfg[k]??1][0]}`;
+const DIFFLEVELS=[['簡單',.7,.8,.8],['普通',1,1,1],['困難',1.5,1.25,1.5],['地獄',2.2,1.5,2.2],['煉獄',3.2,1.8,3.5]];
+const DUNGEONS=[['自由冒險（場景輪換）',-1,'每分鐘輪換場景'],['阿嬤家客廳',0,'新手推薦'],['熱鬧廟口',2,'怪物密集'],['夜市巷口',4,'金幣 +30%'],['溫泉旅館',8,'回復泉較多'],['漁港碼頭',9,'高難度高掉落'],['魔王巢穴',5,'魔王每 90 秒來襲，獎勵雙倍']];
+function diffDungeonUI(){const dl=cfg.diffLevel??1,dn=cfg.dungeon??0;
+return '<h3>遊戲難度</h3><div class="grid">'+DIFFLEVELS.map((d,i)=>'<button onclick="set(\'diffLevel\','+i+');home()" style="'+(dl===i?'background:#ff8fb1;color:#4a1024;font-weight:800':'')+'"><b>'+d[0]+'</b><small>怪物強度 x'+d[1]+'｜獎勵 x'+d[3]+'</small></button>').join('')+'</div>'+
+'<h3>自選副本</h3><div class="grid">'+DUNGEONS.map((d,i)=>'<button onclick="set(\'dungeon\','+i+');home()" style="'+(dn===i?'background:#ff8fb1;color:#4a1024;font-weight:800':'')+'"><b>'+d[0]+'</b><small>'+d[2]+'</small></button>').join('')+'</div>'}
 const diffBtns=()=>Object.keys(DIFF).map(k=>`<button onclick="set('${k}',((cfg.${k}??1)+1)%4);this.textContent=dlabel('${k}')">${dlabel(k)}</button>`).join('');
 const META={hp:['體力上限','每級 +10'],power:['香氣傷害','每級 +1'],speed:['舞步速度','每級 +8'],mag:['香氣磁吸','每級 +22 範圍'],armor:['清涼護體','每級 減傷 4%'],regen:['花露滋養','每級 每秒回復 1']};
 let meta={essence:0,lv:{},eq:{},ach:{},stats:{kills:0,boss:0,best:0,combo:0,elite:0},dex:{},daily:null,skins:{pink:1},skin:'pink'};
@@ -1088,7 +1093,7 @@ else{board=[...board.filter(b=>b.name!==name_),{name:name_,power:v}].sort((a,b)=
 try{localStorage.setItem('hpower',JSON.stringify(board))}catch(e){}}}
 const rank=()=>'<h3>戰力值排行榜（僅帳號登錄，每 12 小時刷新）</h3>'+(board.length?'<ol id="rk">'+board.map(b=>`<li>${esc(b.name)}　戰力 ${b.power|0}</li>`).join('')+'</ol>':'<p id="rk">還沒有紀錄，來搶第一名。</p>');
 try{name_=localStorage.getItem('hname')||''}catch(e){}
-const NOTICE={version:'v3.2.3',date:'2026-12-18',items:['紙娃娃對齊修正：武器不再擋臉、披風收窄貼背、鞋子貼合腳底','修復休閒地圖手機版：按鈕不再全寬擠掉地圖，男女/表情/離開改為小按鈕橫排','休閒地圖紙娃娃完美套用：裝備圖層依四方向與走路步伐貼合身體，武器握手擺動、鞋子交替、帽子貼頭、背向顯示背甲','個人風格化：稱號、頭像框、個人主頁、自訂簽名、擊殺特效、出生光環、表情貼圖、休閒地圖家園裝飾','進入主畫面前先顯示登入畫面：訪客模式／已有帳號／註冊帳號；戰力榜僅帳號登錄，每 12 小時刷新','所有怪物基礎強度調高：血量、數量、生成速度提升','休閒地圖聊天僅保存 1 分鐘，超過自動刪除','遊戲搬到 Muse 空間，訊息改為遊戲內彈窗顯示','升級時顯示 LV UP! 金字特效','Skin 小物件移到頭側，不再擋到名稱']};
+const NOTICE={version:'v3.3.0',date:'2026-12-18',items:['新增遊戲難度（簡單/普通/困難/地獄/煉獄，獎勵倍率）與自選副本（7 種，含魔王巢穴）','紙娃娃對齊修正：武器不再擋臉、披風收窄貼背、鞋子貼合腳底','修復休閒地圖手機版：按鈕不再全寬擠掉地圖，男女/表情/離開改為小按鈕橫排','休閒地圖紙娃娃完美套用：裝備圖層依四方向與走路步伐貼合身體，武器握手擺動、鞋子交替、帽子貼頭、背向顯示背甲','個人風格化：稱號、頭像框、個人主頁、自訂簽名、擊殺特效、出生光環、表情貼圖、休閒地圖家園裝飾','進入主畫面前先顯示登入畫面：訪客模式／已有帳號／註冊帳號；戰力榜僅帳號登錄，每 12 小時刷新','所有怪物基礎強度調高：血量、數量、生成速度提升','休閒地圖聊天僅保存 1 分鐘，超過自動刪除','遊戲搬到 Muse 空間，訊息改為遊戲內彈窗顯示','升級時顯示 LV UP! 金字特效']};
 let noticeShown=false;
 function showNotice(){if(noticeShown||!restoreDone)return;noticeShown=true;try{
 let hide='';try{hide=localStorage.getItem('hnotice')||''}catch(e){}
@@ -1117,7 +1122,7 @@ function loginGate(){ui('<h1>花露大掃蕩</h1><p>明星花露水主題割草�
 '<button onclick="loginAccount()">登入帳號</button>'+
 '<h3>註冊帳號</h3><p>註冊後角色資料綁定帳號，換裝置登入即可還原，並可登錄戰力榜。</p>'+
 '<button onclick="registerAccount()">註冊帳號</button>'))}
-function home(end){if(!entered&&!end){loginGate();return}ui(`<h1>花露大掃蕩</h1>${tabBar('home')}<p class="essence">${icon('essence')}金幣：${meta.essence}　主等級 Lv.${meta.char.lv}　戰力值：${powerValue()}</p>${end||'<p>拖曳畫面或用 WASD／方向鍵移動，香氣會自動攻擊。場景每分鐘輪換、怪物越來越強，每 3 分鐘魔王來襲；按空白鍵或右下按鈕可衝刺閃避，撐得越久越厲害。</p>'}<input id="n" maxlength="10" placeholder="你的暱稱" value="${esc(name_)}">${diffBtns()}<button onclick="set('hell',cfg.hell?0:1);home()">${cfg.hell?'地獄模式（分數與金幣雙倍）':'普通模式'}</button><button class="startBtn" onclick="begin()">${end?'再玩一次':'開始冒險'}</button>
+function home(end){if(!entered&&!end){loginGate();return}ui(`<h1>花露大掃蕩</h1>${tabBar('home')}<p class="essence">${icon('essence')}金幣：${meta.essence}　主等級 Lv.${meta.char.lv}　戰力值：${powerValue()}</p>${end||'<p>拖曳畫面或用 WASD／方向鍵移動，香氣會自動攻擊。場景每分鐘輪換、怪物越來越強，每 3 分鐘魔王來襲；按空白鍵或右下按鈕可衝刺閃避，撐得越久越厲害。</p>'}<input id="n" maxlength="10" placeholder="你的暱稱" value="${esc(name_)}">${diffDungeonUI()}<button class="startBtn" onclick="begin()">${end?'再玩一次':'開始冒險'}</button>
 <button onclick="profileUI()">個人主頁（稱號／簽名）</button><button onclick="casualMap()">休閒地圖（小泥人聊天）</button><button onclick="dexUI()">怪物圖鑑（${Object.keys(meta.dex).length} / 13）</button>
 <h3>每日任務</h3>${dailyQuests().quests.map((q,i)=>`<button ${q.prog>=q.target&&!q.claimed?'':'disabled'} onclick="claimDaily(${i})">${q.label} ${Math.min(q.prog,q.target)} / ${q.target}${q.claimed?'（已領取）':q.prog>=q.target?'（領取金幣 +40）':''}</button>`).join('')}
 <h3>成就 ${Object.keys(meta.ach).length} / ${ACH.length}</h3><p>${ACH.map(a=>meta.ach[a[0]]?'★ '+a[1]:'☆ '+a[2]).join('<br>')}</p><div id="lb">${rank()}</div>`);showNotice()}
@@ -1304,7 +1309,7 @@ const w=document.getElementById('casualWin');if(w){w.remove()}casualMap()}
 function casualExit(){if(casual){clearInterval(casual.timer);cancelAnimationFrame(casual.raf);
 if(DB_URL)fetch(DB_URL.replace(/\/+$/,'')+'/rooms/__casual/players/'+pid+'.json',{method:'DELETE'}).catch(()=>{});
 casual=null}const w=document.getElementById('casualWin');if(w)w.remove();home()}
-function begin(){audio();const nEl=$('#n');name_=((nEl?nEl.value:name_)||'').trim()||localStorage.getItem('hname')||'香香俠';try{localStorage.setItem('hname',name_)}catch(e){}g={zones:[],trail:[],cool:{},dx:1,dy:0,dash:0,dying:0,path:'',fan:0,coil:0,bomb:0,rain:0,whip:0,spin:0,slash:0,hammer:0,bolt:0,fireball:0,dart:0,spread:0,poison:0,quake:0,trap:0,mine:0,traps:[],x:0,y:0,hp:100+mlv('hp')*10,maxhp:100+mlv('hp')*10,power:mlv('power'),armor:mlv('armor'),regen:mlv('regen'),rate:0,items:[],parts:[],mini:0,note:'',noteT:0,pose:0,poseT:0,face2:1,t:0,kill:0,score:0,xp:0,need:6,lv:1,ring:1,shot:1,red:0,speed:mlv('speed')*8,mag:mlv('mag')*22,foes:[],gems:[],shots:[],cd:0,spawn:0,boss:null,bossDone:false,face:1,stage:-1,msg:0,vx:0,vy:0,nextBoss:180,bossN:0,nextMini:150,miniN:0,dashCd:0,iframes:0,eshots:[],stepPh:0,texts:[],splats:[],souls:[],combo:0,comboT:0,hitStop:0,bossIntro:0,bossName:'',event:null,dmgMul:1,scoreMul:1,heartT:0,evo:{},rings:[],lvFx:0,broken:{},propHp:{},zones2:[],zoneT:14,bossKills:0,gemCount:0,hell:cfg.hell?1:0};
+function begin(){audio();const nEl=$('#n');name_=((nEl?nEl.value:name_)||'').trim()||localStorage.getItem('hname')||'香香俠';try{localStorage.setItem('hname',name_)}catch(e){}g={zones:[],trail:[],cool:{},dx:1,dy:0,dash:0,dying:0,path:'',fan:0,coil:0,bomb:0,rain:0,whip:0,spin:0,slash:0,hammer:0,bolt:0,fireball:0,dart:0,spread:0,poison:0,quake:0,trap:0,mine:0,traps:[],x:0,y:0,hp:100+mlv('hp')*10,maxhp:100+mlv('hp')*10,power:mlv('power'),armor:mlv('armor'),regen:mlv('regen'),rate:0,items:[],parts:[],mini:0,note:'',noteT:0,pose:0,poseT:0,face2:1,t:0,kill:0,score:0,xp:0,need:6,lv:1,ring:1,shot:1,red:0,speed:mlv('speed')*8,mag:mlv('mag')*22,foes:[],gems:[],shots:[],cd:0,spawn:0,boss:null,bossDone:false,face:1,stage:-1,msg:0,vx:0,vy:0,nextBoss:(cfg.dungeon===6?90:180),bossN:0,nextMini:150,miniN:0,dashCd:0,iframes:0,eshots:[],stepPh:0,texts:[],splats:[],souls:[],combo:0,comboT:0,hitStop:0,bossIntro:0,bossName:'',event:null,dmgMul:1,scoreMul:1,heartT:0,evo:{},rings:[],lvFx:0,broken:{},propHp:{},zones2:[],zoneT:14,bossKills:0,gemCount:0,hell:(cfg.diffLevel??1)>=3?1:0,diffMul:DIFFLEVELS[cfg.diffLevel??1][1],diffSpawn:DIFFLEVELS[cfg.diffLevel??1][2],diffReward:DIFFLEVELS[cfg.diffLevel??1][3],dungeon:cfg.dungeon??0};
 if(name_==='清風哥'){Object.assign(g,{hidden:1,evo:{ring:1,shot:1,red:1,fan:1,coil:1,bomb:1,rain:1,whip:1,spin:1,slash:1,hammer:1,bolt:1,fireball:1,dart:1,spread:1,poison:1,quake:1,trap:1,mine:1},hp:999,maxhp:999,power:20,ring:10,shot:10,red:10,rate:10,mag:180,armor:10,regen:5,path:'aura',fan:10,coil:10,bomb:10,rain:10,whip:10,spin:10,slash:10,hammer:10,bolt:10,fireball:10,dart:10,spread:10,poison:10,quake:10,trap:10,mine:10});g.note='隱藏角色「清風哥」啟用！';g.noteT=3.5}
 if(meta.charSel==='msls'&&meta.mslsOwned&&!g.hidden){g.msls=1;g.maxhp+=30;g.hp+=30;g.power+=2;g.speed+=12;g.mag+=40;g.regen+=1;g.ring=Math.max(g.ring,2);
 g.note='MSLS 香氛師出戰：燭光香氛環範圍擴大';g.noteT=3}
@@ -1334,7 +1339,7 @@ ui('<h1>'+icon('chest')+'小王寶箱</h1><p>選一項獎勵</p>'+g.chest.map((c
 function pickChest(i){g.chest[i][1]();g.note='寶箱：'+g.chest[i][0];g.noteT=2;stick=null;keys={};run=true;ui('');fx(g.x,g.y,'#ffd23f',26)}
 function finish(win){run=false;const s=Math.round((g.score+(win?1000:0))*(g.hell?2:1));let gain=0;
 if(!g.awarded){g.awarded=1;const mates=team.code?Math.max(0,Object.keys(team.players).length-1):0;
-gain=Math.round((Math.floor(s/50)+g.kill+(win?30:0))*(g.hell?2:1)*(meta.skin==='gold'?1.2:1)*(g.essMul||1)*(1+mates*.1)*(g.raid?1.5:1));meta.essence+=gain;
+gain=Math.round((Math.floor(s/50)+g.kill+(win?30:0))*(g.diffReward||1)*(g.dungeon===6?2:g.dungeon===3?1.3:1)*(meta.skin==='gold'?1.2:1)*(g.essMul||1)*(1+mates*.1)*(g.raid?1.5:1));meta.essence+=gain;
 meta.stats.kills+=g.kill;meta.stats.boss+=g.bossKills;meta.stats.best=Math.max(meta.stats.best,g.t|0);
 const dq=dailyQuests();for(const q of dq.quests){if(q.k==='kill')q.prog+=g.kill;if(q.k==='boss')q.prog+=g.bossKills;if(q.k==='gem')q.prog+=g.gemCount;if(q.k==='combo')q.prog=Math.max(q.prog,meta.stats.combo);if(q.k==='time')q.prog=Math.max(q.prog,g.t|0)}
 const charGain=Math.round(g.t/6)+Math.floor(g.kill/10)+g.bossKills*30;
@@ -1370,13 +1375,13 @@ g2.fillText('得分 '+s+'　清掃 '+g.kill+' 隻　存活 '+(g.t/60|0)+' 分 '+
 const a=document.createElement('a');a.download='花露大掃蕩戰績.png';a.href=c.toDataURL('image/png');a.click()}
 const guestMode=()=>team.code&&!team.host;
 function add(boss,mini){if(guestMode())return;const a=R()*7,d=Math.min(Math.hypot(W,H)/2/zoom()+40,760),z=Math.max(0,g.stage),k=KIND[z][R()*KIND[z].length|0];
-const sc=(2.1+g.t/110)*(g.hell?1.8:1)*(g.raid?1.9:1)*(team.code?1+(teamCount()-1)*.45:1),f={id:'f'+Date.now().toString(36)+(R()*1e7|0),x:g.x+Math.cos(a)*d,y:g.y+Math.sin(a)*d,e:k[0],hp:(k[1]+z*.7)*sc,v:(k[2]+R()*15)*(1+Math.min(.45,g.t/900))*(g.hell?1.15:1),r:k[3],fly:k[4],hit:0,ph:R()*7,cd:1+R()*2};
+const sc=(2.1+g.t/110)*(g.diffMul||1)*(g.raid?1.9:1)*(team.code?1+(teamCount()-1)*.45:1),f={id:'f'+Date.now().toString(36)+(R()*1e7|0),x:g.x+Math.cos(a)*d,y:g.y+Math.sin(a)*d,e:k[0],hp:(k[1]+z*.7)*sc,v:(k[2]+R()*15)*(1+Math.min(.45,g.t/900))*(g.hell?1.15:1),r:k[3],fly:k[4],hit:0,ph:R()*7,cd:1+R()*2};
 if(mini)Object.assign(f,{e:mini[1],hp:(35+z*25)*sc,v:68,r:30,mini:1,name:mini[2],fly:0});
 if(boss){const bk=BOSS_KIND[g.bossN%BOSS_KIND.length];Object.assign(f,{e:bk[0],name:bk[1]+(g.bossN?' Lv.'+(g.bossN+1):''),hp:240*Math.pow(1.75,g.bossN),v:58+g.bossN*4,r:54,boss:1,fly:bk[0]==='🦟'||bk[0]==='🐝'||bk[0]==='👻'||bk[0]==='🪰'?1:0,cd:3})}
 if(!boss&&!mini&&g.t>35&&R()<.045){f.elite=1;f.affix=['加速','護盾','分裂'][R()*3|0];f.hp*=6;f.r*=1.35;
 if(f.affix==='加速')f.v*=1.55;if(f.affix==='護盾')f.shield=f.hp*.8}
 f.max=f.hp;g.foes.push(f);if(boss)g.boss=f;if(mini||boss){g.note=f.name+'出沒！';g.noteT=2.5}}
-function step(dt){if(g.dying>0){g.dying-=dt;for(const q of g.parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt}if(R()<dt*40)fx(g.x,g.y+20,'#ff8fb1',2);if(g.dying<=0)finish(false);return}g.t+=dt;const s=(g.t/60|0)%STAGE.length;if(s!==g.stage){g.stage=s;g.msg=2.5;if(g.t>5){boom(g.x,g.y,180,'#ffe3a3');
+function step(dt){if(g.dying>0){g.dying-=dt;for(const q of g.parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt}if(R()<dt*40)fx(g.x,g.y+20,'#ff8fb1',2);if(g.dying<=0)finish(false);return}g.t+=dt;const s=g.dungeon>0?DUNGEONS[g.dungeon][1]:(g.t/60|0)%STAGE.length;if(s!==g.stage){g.stage=s;g.msg=2.5;if(g.t>5){boom(g.x,g.y,180,'#ffe3a3');
 if(R()<.6){const ev=[['rain','花露雨：持續回復體力！',12],['rage','蚊群暴走：怪變快，分數雙倍！',20],['burst','香氣爆發：傷害提升 50%！',15]][R()*3|0];
 g.event={k:ev[0],until:g.t+ev[2]};g.note=ev[1];g.noteT=3}}}
 g.dmgMul=g.event&&g.event.k==='burst'&&g.t<g.event.until?1.5:1;
@@ -1395,7 +1400,7 @@ weapons(dt);block(g,16);g.face2+=(g.face-g.face2)*Math.min(1,dt*14);g.poseT-=dt;
 if(MINI[g.mini]&&g.t>MINI[g.mini][0])add(false,MINI[g.mini++]);
 else if(g.t>g.nextMini){g.nextMini=g.t+80;add(false,MINI[g.miniN++%MINI.length])}
 if(g.t>=g.nextBoss){g.nextBoss+=g.raid?120:180;add(true);g.bossIntro=2.4;g.bossName=g.boss?g.boss.name:'';g.bossN++;g.msg=0;boom(g.x,g.y,260,'#ff2a4d',10);sfx('boom')}
-g.spawn-=dt;if(g.spawn<0&&g.foes.length<230*Math.max(1,mul('num')*.7)){g.spawn=Math.max(.06,(.38-g.t/650)/(g.hell?1.35:1)/(g.raid?1.45:1))/mul('num');add()}
+g.spawn-=dt;if(g.spawn<0&&g.foes.length<230*Math.max(1,mul('num')*.7)){g.spawn=Math.max(.05,(.38-g.t/650)/(g.diffSpawn||1)/(g.raid?1.45:1))/mul('num');add()}
 g.cd-=dt;const rad=(55+g.ring*18+(g.intBonus||0))*(g.evo.ring?1.6:1);
 if(g.cd<0){g.cd=Math.max(.35,.9-g.rate*.1);g.puff=.3;impactRing(g.x,g.y,rad,'#ff9fbd');
 for(let i=0;i<7;i++){const a=R()*6.283;g.parts.push({x:g.x+Math.cos(a)*rad*.85,y:g.y+Math.sin(a)*rad*.6,vx:Math.cos(a)*70,vy:Math.sin(a)*70-24,life:.55,c:'#ffb7cf',rot:R()*7,vr:6,kind:'petal'})}
