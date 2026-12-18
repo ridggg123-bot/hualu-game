@@ -1013,7 +1013,7 @@ tx.objectStore('kv').put({meta,name:name_,pid,updatedAt:meta.updatedAt||0},'save
 function cloudSave(now){if(!db||!pid)return;clearTimeout(cloudTimer);
 const write=()=>{db.doc('players/'+pid).set({name:name_||meta.playerName||'',meta,updatedAt:meta.updatedAt||Date.now()}).catch(()=>{});
 if(accountUser)db.doc('accounts/'+accKey(accountUser)+'/save').set({name:name_||meta.playerName||'',meta,updatedAt:meta.updatedAt||Date.now()}).catch(()=>{})};if(now)write();else cloudTimer=setTimeout(write,2500)}
-function saveMeta(now){if(name_)meta.playerName=name_;meta.updatedAt=Date.now();
+function saveMeta(now){if(name_&&name_!=='香香俠')meta.playerName=name_;meta.updatedAt=Date.now();
 try{localStorage.setItem('hmeta',JSON.stringify(meta))}catch(e){}
 try{document.cookie='hpid='+pid+';max-age=31536000;path=/;SameSite=Lax'}catch(e){}
 idbSave();cloudSave(now);try{submitPower()}catch(e){}}
@@ -1128,7 +1128,7 @@ function block(o,r){for(const q of props(o.x,o.y,260)){if(g&&g.broken[q.id])cont
 function fx(a,b,c,n,kind){n=Math.round(n*1.7);for(let i=0;i<n;i++){const ang=R()*6.283,sp2=55+R()*215;
 g.parts.push({x:a,y:b,vx:Math.cos(ang)*sp2,vy:Math.sin(ang)*sp2-30,life:.55+R()*.5,c,rot:R()*7,vr:(R()-.5)*12,kind:kind||(R()<.35?'spark':'petal')})}}
 function impactRing(a,b,r,c){if(g.rings.length<40)g.rings.push({x:a,y:b,r0:r*.35,r,life:.34,c})}
-const size=()=>{const d=Math.min(1.5,devicePixelRatio||1);W=innerWidth;H=cv.clientHeight||innerHeight;cv.width=W*d;cv.height=H*d;cv.dataset.dpr=d;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high'};addEventListener('resize',size);size();
+const size=()=>{const d=Math.min(1.25,devicePixelRatio||1);W=innerWidth;H=cv.clientHeight||innerHeight;cv.width=W*d;cv.height=H*d;cv.dataset.dpr=d;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium'};addEventListener('resize',size);size();
 function dashTry(){if(!run||!g||g.dying>0||g.dashCd>0)return;g.dashCd=g.hidden?1:(g.dashCdMax||2.2);g.iframes=.32;g.dash=.22;g.pose=5;g.poseT=.3;const sp2=640;g.vx=g.dx*sp2;g.vy=g.dy*sp2;sfx('item');fx(g.x,g.y+30,'#ffc1d6',10)}
 addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;keys[e.key.toLowerCase()]=1;if(e.code==='Space'){e.preventDefault();dashTry()}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 function buffWin(){if(!g)return;const names={ring:'玫瑰茉莉香環',shot:'花露飛瓶',red:'月老紅線',range:'香氣射程',count:'攻擊數量',splash:'香氣濺射',power:'濃縮花露',rate:'噴頭升級',mag:'香氣引蝶'};
@@ -1163,7 +1163,7 @@ else{board=[...board.filter(b=>b.name!==name_),{name:name_,power:v}].sort((a,b)=
 try{localStorage.setItem('hpower',JSON.stringify(board))}catch(e){}}}
 const rank=()=>'<h3>戰力值排行榜（僅帳號登錄，每 12 小時刷新）</h3>'+(board.length?'<ol id="rk">'+board.map(b=>`<li>${esc(b.name)}　戰力 ${b.power|0}</li>`).join('')+'</ol>':'<p id="rk">還沒有紀錄，來搶第一名。</p>');
 try{name_=localStorage.getItem('hname')||''}catch(e){}
-const NOTICE={version:'v3.9.3',date:'2026-12-18',items:['BUFF 欄移到人物狀態欄下方，點選查看','底下 BUFF 欄可點選查看目前技能與 BUFF 等級','MAX 進化選項鍵改金橘粉漸層特殊色＋發光邊框','共通技能射程/攻擊數量/濺射（上限10級）、每流派第三技能、道具掉落率降低、黃金王冠3D旋轉','修復暱稱消失、名稱稱號更明顯、特效不破圖、技能Lv.10可點選MAX進化、每套Skin受傷死亡姿勢','櫻花粉補上兩角色專屬粉色造型八方向（MSLS 不再是深色禮服）','薄荷綠/天空藍/薰衣草紫/黃金聖裝改為兩角色各自專屬造型八方向，不再只是塗色','商城 Skin 可預覽角色穿上效果','Skin 分角色限定：巫女花露限花露少女、星夜晚禮服限 MSLS，錯角色不再套用','背包顯示持有道具，點選改名卡可直接更改角色名稱']};
+const NOTICE={version:'v3.9.5',date:'2026-12-18',items:['修復角色名稱跳回預設：名稱遺失可免費重新輸入一次並永久保存','效能優化：降低粒子與陰影負擔、解析度倍率上限，電腦版更流暢','BUFF 欄移到人物狀態欄下方，點選查看','底下 BUFF 欄可點選查看目前技能與 BUFF 等級','MAX 進化選項鍵改金橘粉漸層特殊色＋發光邊框','共通技能射程/攻擊數量/濺射（上限10級）、每流派第三技能、道具掉落率降低、黃金王冠3D旋轉','修復暱稱消失、名稱稱號更明顯、特效不破圖、技能Lv.10可點選MAX進化、每套Skin受傷死亡姿勢','櫻花粉補上兩角色專屬粉色造型八方向（MSLS 不再是深色禮服）','薄荷綠/天空藍/薰衣草紫/黃金聖裝改為兩角色各自專屬造型八方向，不再只是塗色','商城 Skin 可預覽角色穿上效果']};
 let noticeShown=false;
 function showNotice(){if(noticeShown||!restoreDone)return;noticeShown=true;try{
 let hide='';try{hide=localStorage.getItem('hnotice')||''}catch(e){}
@@ -1192,7 +1192,10 @@ function loginGate(){ui('<h1>花露大掃蕩</h1><p>明星花露水主題割草�
 '<button onclick="loginAccount()">登入帳號</button>'+
 '<h3>註冊帳號</h3><p>註冊後角色資料綁定帳號，換裝置登入即可還原，並可登錄戰力榜。</p>'+
 '<button onclick="registerAccount()">註冊帳號</button>'))}
-function home(end){if(!entered&&!end){loginGate();return}ui(`<h1>花露大掃蕩</h1>${tabBar('home')}<p class="essence">${icon('essence')}金幣：${meta.essence}　主等級 Lv.${meta.char.lv}　戰力值：${powerValue()}</p>${end||'<p>拖曳畫面或用 WASD／方向鍵移動，香氣會自動攻擊。場景每分鐘輪換、怪物越來越強，每 3 分鐘魔王來襲；按空白鍵或右下按鈕可衝刺閃避，撐得越久越厲害。</p>'}<input id="n" maxlength="10" placeholder="你的暱稱（設定後不可更改，改名需改名卡）" value="${esc(name_||meta.playerName||'')}" ${meta.nameLocked?'disabled':''}>${meta.nameLocked?'<p>角色名稱已鎖定，改名請到商城購買改名卡（50000 金幣）</p>':''}<button class="startBtn" onclick="diffSelect()">${end?'再玩一次':'開始冒險'}</button>
+function home(end){if(!entered&&!end){loginGate();return}
+if(name_==='香香俠')name_='';if(meta.playerName==='香香俠')meta.playerName='';
+if(!name_&&meta.playerName)name_=meta.playerName;
+const nameLost=meta.nameLocked&&!name_&&!meta.playerName;if(nameLost)meta.nameLocked=0;ui(`<h1>花露大掃蕩</h1>${tabBar('home')}<p class="essence">${icon('essence')}金幣：${meta.essence}　主等級 Lv.${meta.char.lv}　戰力值：${powerValue()}</p>${end||'<p>拖曳畫面或用 WASD／方向鍵移動，香氣會自動攻擊。場景每分鐘輪換、怪物越來越強，每 3 分鐘魔王來襲；按空白鍵或右下按鈕可衝刺閃避，撐得越久越厲害。</p>'}<input id="n" maxlength="10" placeholder="你的暱稱（設定後不可更改，改名需改名卡）" value="${esc(name_||meta.playerName||'')}" ${meta.nameLocked?'disabled':''}>${meta.nameLocked?'<p>角色名稱已鎖定，改名請到商城購買改名卡（50000 金幣）</p>':''}<button class="startBtn" onclick="diffSelect()">${end?'再玩一次':'開始冒險'}</button>
 <button onclick="profileUI()">個人主頁（稱號／簽名）</button><button onclick="casualMap()">休閒地圖（小泥人聊天）</button><button onclick="dexUI()">怪物圖鑑（${Object.keys(meta.dex).length} / 13）</button>
 <h3>每日任務</h3>${dailyQuests().quests.map((q,i)=>`<button ${q.prog>=q.target&&!q.claimed?'':'disabled'} onclick="claimDaily(${i})">${q.label} ${Math.min(q.prog,q.target)} / ${q.target}${q.claimed?'（已領取）':q.prog>=q.target?'（領取金幣 +40）':''}</button>`).join('')}
 <h3>成就 ${Object.keys(meta.ach).length} / ${ACH.length}</h3><p>${ACH.map(a=>meta.ach[a[0]]?'★ '+a[1]:'☆ '+a[2]).join('<br>')}</p><div id="lb">${rank()}</div>`);showNotice()}
@@ -1379,7 +1382,7 @@ const w=document.getElementById('casualWin');if(w){w.remove()}casualMap()}
 function casualExit(){if(casual){clearInterval(casual.timer);cancelAnimationFrame(casual.raf);
 if(DB_URL)fetch(DB_URL.replace(/\/+$/,'')+'/rooms/__casual/players/'+pid+'.json',{method:'DELETE'}).catch(()=>{});
 casual=null}const w=document.getElementById('casualWin');if(w)w.remove();home()}
-function begin(){audio();const nEl=$('#n');name_=((nEl?nEl.value:name_)||'').trim()||localStorage.getItem('hname')||'香香俠';try{localStorage.setItem('hname',name_)}catch(e){}g={zones:[],trail:[],cool:{},dx:1,dy:0,dash:0,dying:0,path:'',fan:0,coil:0,bomb:0,rain:0,whip:0,spin:0,slash:0,hammer:0,bolt:0,fireball:0,dart:0,spread:0,poison:0,quake:0,trap:0,mine:0,traps:[],x:0,y:0,hp:100+mlv('hp')*10,maxhp:100+mlv('hp')*10,power:mlv('power'),armor:mlv('armor'),regen:mlv('regen'),rate:0,items:[],parts:[],mini:0,note:'',noteT:0,pose:0,poseT:0,face2:1,t:0,kill:0,score:0,xp:0,need:6,lv:1,ring:1,shot:1,red:0,speed:mlv('speed')*8,mag:mlv('mag')*22,foes:[],gems:[],shots:[],cd:0,spawn:0,boss:null,bossDone:false,face:1,stage:-1,msg:0,vx:0,vy:0,nextBoss:(cfg.dungeon===6?90:180),bossN:0,nextMini:150,miniN:0,dashCd:0,iframes:0,eshots:[],stepPh:0,texts:[],splats:[],souls:[],combo:0,comboT:0,hitStop:0,bossIntro:0,bossName:'',event:null,dmgMul:1,scoreMul:1,heartT:0,evo:{},rings:[],lvFx:0,broken:{},propHp:{},zones2:[],zoneT:14,bossKills:0,gemCount:0,hell:(cfg.diffLevel??1)>=3?1:0,diffMul:DIFFLEVELS[cfg.diffLevel??1][1],diffSpawn:DIFFLEVELS[cfg.diffLevel??1][2],diffReward:DIFFLEVELS[cfg.diffLevel??1][3],dungeon:cfg.dungeon??0};
+function begin(){audio();const nEl=$('#n');name_=((nEl?nEl.value:name_)||'').trim()||localStorage.getItem('hname')||meta.playerName||'';if(name_==='香香俠')name_='';try{if(name_)localStorage.setItem('hname',name_)}catch(e){}g={zones:[],trail:[],cool:{},dx:1,dy:0,dash:0,dying:0,path:'',fan:0,coil:0,bomb:0,rain:0,whip:0,spin:0,slash:0,hammer:0,bolt:0,fireball:0,dart:0,spread:0,poison:0,quake:0,trap:0,mine:0,traps:[],x:0,y:0,hp:100+mlv('hp')*10,maxhp:100+mlv('hp')*10,power:mlv('power'),armor:mlv('armor'),regen:mlv('regen'),rate:0,items:[],parts:[],mini:0,note:'',noteT:0,pose:0,poseT:0,face2:1,t:0,kill:0,score:0,xp:0,need:6,lv:1,ring:1,shot:1,red:0,speed:mlv('speed')*8,mag:mlv('mag')*22,foes:[],gems:[],shots:[],cd:0,spawn:0,boss:null,bossDone:false,face:1,stage:-1,msg:0,vx:0,vy:0,nextBoss:(cfg.dungeon===6?90:180),bossN:0,nextMini:150,miniN:0,dashCd:0,iframes:0,eshots:[],stepPh:0,texts:[],splats:[],souls:[],combo:0,comboT:0,hitStop:0,bossIntro:0,bossName:'',event:null,dmgMul:1,scoreMul:1,heartT:0,evo:{},rings:[],lvFx:0,broken:{},propHp:{},zones2:[],zoneT:14,bossKills:0,gemCount:0,hell:(cfg.diffLevel??1)>=3?1:0,diffMul:DIFFLEVELS[cfg.diffLevel??1][1],diffSpawn:DIFFLEVELS[cfg.diffLevel??1][2],diffReward:DIFFLEVELS[cfg.diffLevel??1][3],dungeon:cfg.dungeon??0};
 if(name_==='清風哥'){Object.assign(g,{hidden:1,evo:{ring:1,shot:1,red:1,fan:1,coil:1,bomb:1,rain:1,whip:1,spin:1,slash:1,hammer:1,bolt:1,fireball:1,dart:1,spread:1,poison:1,quake:1,trap:1,mine:1},hp:999,maxhp:999,power:20,ring:10,shot:10,red:10,rate:10,mag:180,armor:10,regen:5,path:'aura',fan:10,coil:10,bomb:10,rain:10,whip:10,spin:10,slash:10,hammer:10,bolt:10,fireball:10,dart:10,spread:10,poison:10,quake:10,trap:10,mine:10});g.note='隱藏角色「清風哥」啟用！';g.noteT=3.5}
 if(meta.charSel==='msls'&&meta.mslsOwned&&!g.hidden){g.msls=1;g.maxhp+=30;g.hp+=30;g.power+=2;g.speed+=12;g.mag+=40;g.regen+=1;g.ring=Math.max(g.ring,2);
 g.note='MSLS 香氛師出戰：燭光香氛環範圍擴大';g.noteT=3}
@@ -1450,7 +1453,7 @@ if(R()<.6){const ev=[['rain','花露雨：持續回復體力！',12],['rage','�
 g.event={k:ev[0],until:g.t+ev[2]};g.note=ev[1];g.noteT=3}}}
 g.dmgMul=g.event&&g.event.k==='burst'&&g.t<g.event.until?1.5:1;
 g.scoreMul=g.event&&g.event.k==='rage'&&g.t<g.event.until?2:1;
-if(g.event&&g.event.k==='rain'&&g.t<g.event.until){g.hp=Math.min(g.maxhp,g.hp+2.2*dt);if(R()<dt*20)g.parts.push({x:g.x+(R()-.5)*560,y:g.y-260,vx:-30,vy:190,life:1.1,c:'#a8dcff',rot:.4,vr:0})}g.msg-=dt;
+if(g.event&&g.event.k==='rain'&&g.t<g.event.until){g.hp=Math.min(g.maxhp,g.hp+2.2*dt);if(R()<dt*20)g.parts.push({x:g.x+(R()-.5)*560,y:g.y-260,vx:-30,vy:190,life:1.1,c:'#a8dcff',rot:.4,vr:0})}g.msg-=dt;if(g.parts.length>260)g.parts.splice(0,g.parts.length-260);if(g.texts.length>50)g.texts.splice(0,g.texts.length-50);
 let mx=(keys.d||keys.arrowright|0)-(keys.a||keys.arrowleft|0),my=(keys.s||keys.arrowdown|0)-(keys.w||keys.arrowup|0);if(stick){mx=stick.x;my=stick.y}
 const mm=Math.hypot(mx,my),sp=(172+g.speed)*(g.hidden?2:1),mag=Math.min(1,mm*1.7);
 const dvx=mm?mx/mm*sp*mag:0,dvy=mm?my/mm*sp*mag:0;
@@ -1568,7 +1571,7 @@ boom(g.x,g.y,240,'#ffd23f',12);impactRing(g.x,g.y,240,'#ffd23f');fx(g.x,g.y,'#ff
 for(const f of g.foes){const dx=f.x-g.x,dy=f.y-g.y,d=Math.hypot(dx,dy)||1;if(d<280&&!f.boss){f.kx=dx/d*520;f.ky=dy/d*520}}}
 else{g.hp=0;g.dying=2.4;sfx('die');stick=null;fx(g.x,g.y,'#ff8fb1',50)}}else if(g.xp>=g.need)level()}
 function txtB(t,a,b,s,col='#fff'){x.save();x.font='bold '+s+'px system-ui';x.textAlign='center';x.textBaseline='middle';x.lineWidth=Math.max(3,s/4);x.strokeStyle='#1c0a12';x.strokeText(t,a,b);x.fillStyle=col;x.fillText(t,a,b);x.restore()}
-function txt(t,a,b,s){x.font=s+'px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';if(!cfg.low){x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=4;x.shadowOffsetY=2;x.fillText(t,a,b);x.restore()}else x.fillText(t,a,b)}
+function txt(t,a,b,s){x.font=s+'px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';if(!cfg.low){x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=0;x.shadowOffsetY=2;x.fillText(t,a,b);x.restore()}else x.fillText(t,a,b)}
 function draw(){x.setTransform(+cv.dataset.dpr||1,0,0,+cv.dataset.dpr||1,0,0);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.fillStyle=STAGE[Math.max(0,g?.stage||0)][2];x.fillRect(0,0,W,H);if(!g)return;x.save();const sh=run&&cfg.shake?g.shake||0:0;const Z=zoom();x.translate(W/2+(R()-.5)*sh,H/2+(R()-.5)*sh);x.scale(Z,Z);x.translate(-g.x,-g.y);
 ground(Math.max(0,g.stage));
 for(const q of g.splats||[]){x.save();x.globalAlpha=Math.min(.5,q.life*.22);x.fillStyle=q.c;x.beginPath();x.ellipse(q.x,q.y,q.r,q.r*.42,0,0,7);x.fill();
@@ -1667,7 +1670,7 @@ x.strokeStyle='#ffd23f';x.lineWidth=2;x.stroke();txtB(f.name||'魔王',f.x,ny+1,
 for(const b of g.shots){shadow(b.x,b.y+16,9,3.5,.3);if(g.hidden){halo(b.x,b.y,24,'#ffd23f',.6);drawKaoliang(b);continue}halo(b.x,b.y,20,'#7fe0b5',.5);x.save();x.translate(b.x,b.y);x.rotate(Math.atan2(b.vy,b.vx)+Math.PI/2);x.fillStyle='#2e8f6a';x.fillRect(-5,-7,10,14);x.fillStyle='#4fd19a';x.fillRect(-5,-7,4,14);x.fillStyle='#fff';x.fillRect(-2,-11,4,4);x.restore()}
 for(const b of g.eshots||[]){shadow(b.x,b.y+12,8,3,.3);halo(b.x,b.y,18,'#9bbf4a',.55);x.fillStyle='#7fa83a';x.beginPath();x.arc(b.x,b.y,7,0,7);x.fill();x.fillStyle='#d8f0a8';x.beginPath();x.arc(b.x-2,b.y-2,2.6,0,7);x.fill()}
 for(const[a,b]of g.hearts||[]){shadow(a,b+13,11,4,.3);halo(a,b,22,'#ff6f9f',.45);txt('💗',a,b,24)}
-for(const q of g.parts){x.save();x.globalCompositeOperation='lighter';x.globalAlpha=Math.max(0,Math.min(1,q.life*2));x.shadowColor=q.c;x.shadowBlur=12;x.translate(q.x,q.y);
+for(const q of g.parts){x.save();x.globalCompositeOperation='lighter';x.globalAlpha=Math.max(0,Math.min(1,q.life*2));x.translate(q.x,q.y);
 if(q.kind==='spark'){x.rotate(Math.atan2(q.vy,q.vx));x.strokeStyle=q.c;x.lineWidth=3.6;x.lineCap='round';x.beginPath();x.moveTo(-13,0);x.lineTo(5,0);x.stroke();x.strokeStyle='#fff';x.lineWidth=1.4;x.beginPath();x.moveTo(-9,0);x.lineTo(3,0);x.stroke()}
 else if(q.kind==='smoke'){x.fillStyle=q.c;x.beginPath();x.arc(0,0,7+(0.8-q.life)*10,0,7);x.fill()}
 else{x.rotate((q.rot||0)+g.t*(q.vr||0));x.fillStyle=q.c;x.beginPath();x.ellipse(0,0,8,4,0,0,7);x.fill();x.fillStyle='rgba(255,255,255,.75)';x.beginPath();x.ellipse(-2,-1,3,1.4,0,0,7);x.fill()}
