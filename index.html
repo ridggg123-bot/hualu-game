@@ -1131,7 +1131,18 @@ function impactRing(a,b,r,c){if(g.rings.length<40)g.rings.push({x:a,y:b,r0:r*.35
 const size=()=>{const d=Math.min(1.5,devicePixelRatio||1);W=innerWidth;H=cv.clientHeight||innerHeight;cv.width=W*d;cv.height=H*d;cv.dataset.dpr=d;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high'};addEventListener('resize',size);size();
 function dashTry(){if(!run||!g||g.dying>0||g.dashCd>0)return;g.dashCd=g.hidden?1:(g.dashCdMax||2.2);g.iframes=.32;g.dash=.22;g.pose=5;g.poseT=.3;const sp2=640;g.vx=g.dx*sp2;g.vy=g.dy*sp2;sfx('item');fx(g.x,g.y+30,'#ffc1d6',10)}
 addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;keys[e.key.toLowerCase()]=1;if(e.code==='Space'){e.preventDefault();dashTry()}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
-cv.onpointerdown=e=>{stick={ox:e.clientX,oy:e.clientY,x:0,y:0};cv.setPointerCapture(e.pointerId)};
+function buffWin(){if(!g)return;const names={ring:'玫瑰茉莉香環',shot:'花露飛瓶',red:'月老紅線',range:'香氣射程',count:'攻擊數量',splash:'香氣濺射',power:'濃縮花露',rate:'噴頭升級',mag:'香氣引蝶'};
+Object.values(EXTRA).flat().forEach(u=>names[u[0]]=u[1]);
+const rows=Object.keys(names).filter(k=>g[k]>0).map(k=>'<div style="display:flex;justify-content:space-between;padding:5px 2px;border-bottom:1px solid #ffffff22"><span>'+icon(k)+names[k]+(g.evo&&g.evo[k]?' <b style="color:#ffd23f">MAX【'+EVO[k]+'】</b>':'')+'</span><b>Lv.'+g[k]+'</b></div>').join('');
+const d=document.createElement('div');d.id='buffWin';
+d.style.cssText='position:fixed;inset:0;background:rgba(4,20,16,.6);display:flex;align-items:center;justify-content:center;z-index:97;padding:18px;box-sizing:border-box';
+d.innerHTML='<div style="background:linear-gradient(160deg,#175645,#0b2f28);border:2px solid #ffe3a3;border-radius:18px;max-width:440px;width:100%;max-height:78vh;overflow:auto;padding:18px 20px;color:#fff8ec"><h2 style="margin-top:0;color:#ffe3a3">目前 BUFF／技能</h2>'+
+(rows||'<p>尚無技能</p>')+
+'<p style="opacity:.85">傷害 +'+Math.round(g.power)+'　速度 '+(172+g.speed)+'　磁吸 '+Math.round(g.mag)+(g.armor?'　減傷 '+Math.min(40,g.armor*4)+'%':'')+(g.regen?'　回復 '+g.regen+'/秒':'')+'</p>'+
+'<button onclick="document.querySelector(\'#buffWin\').remove()" style="width:100%">關閉</button></div>';
+d.addEventListener('pointerdown',e=>{if(e.target===d)d.remove()});document.body.appendChild(d)}
+cv.onpointerdown=e=>{if(run&&g&&e.clientY>128&&e.clientY<128+42*4&&e.clientX<34+8*42){buffWin();return}
+stick={ox:e.clientX,oy:e.clientY,x:0,y:0};cv.setPointerCapture(e.pointerId)};
 cv.onpointermove=e=>{if(!stick)return;const dx=e.clientX-stick.ox,dy=e.clientY-stick.oy,d=Math.max(45,Math.hypot(dx,dy));stick.x=dx/d;stick.y=dy/d};
 cv.onpointerup=cv.onpointercancel=()=>stick=null;
 function ui(h){$('#ui').hidden=!h;$('#box').innerHTML=h||''}
@@ -1152,7 +1163,7 @@ else{board=[...board.filter(b=>b.name!==name_),{name:name_,power:v}].sort((a,b)=
 try{localStorage.setItem('hpower',JSON.stringify(board))}catch(e){}}}
 const rank=()=>'<h3>戰力值排行榜（僅帳號登錄，每 12 小時刷新）</h3>'+(board.length?'<ol id="rk">'+board.map(b=>`<li>${esc(b.name)}　戰力 ${b.power|0}</li>`).join('')+'</ol>':'<p id="rk">還沒有紀錄，來搶第一名。</p>');
 try{name_=localStorage.getItem('hname')||''}catch(e){}
-const NOTICE={version:'v3.9.0',date:'2026-12-18',items:['共通技能射程/攻擊數量/濺射（上限10級）、每流派第三技能、道具掉落率降低、黃金王冠3D旋轉','修復暱稱消失、名稱稱號更明顯、特效不破圖、技能Lv.10可點選MAX進化、每套Skin受傷死亡姿勢','櫻花粉補上兩角色專屬粉色造型八方向（MSLS 不再是深色禮服）','薄荷綠/天空藍/薰衣草紫/黃金聖裝改為兩角色各自專屬造型八方向，不再只是塗色','商城 Skin 可預覽角色穿上效果','Skin 分角色限定：巫女花露限花露少女、星夜晚禮服限 MSLS，錯角色不再套用','背包顯示持有道具，點選改名卡可直接更改角色名稱','改名卡移至商城上方獨立專區，購買與改名功能實裝','主畫面背景換上老上海街景手繪美術圖','技能每次提升明顯強化：傷害+35%、特效放大、冷卻縮短，MAX 再大幅提升']};
+const NOTICE={version:'v3.9.3',date:'2026-12-18',items:['BUFF 欄移到人物狀態欄下方，點選查看','底下 BUFF 欄可點選查看目前技能與 BUFF 等級','MAX 進化選項鍵改金橘粉漸層特殊色＋發光邊框','共通技能射程/攻擊數量/濺射（上限10級）、每流派第三技能、道具掉落率降低、黃金王冠3D旋轉','修復暱稱消失、名稱稱號更明顯、特效不破圖、技能Lv.10可點選MAX進化、每套Skin受傷死亡姿勢','櫻花粉補上兩角色專屬粉色造型八方向（MSLS 不再是深色禮服）','薄荷綠/天空藍/薰衣草紫/黃金聖裝改為兩角色各自專屬造型八方向，不再只是塗色','商城 Skin 可預覽角色穿上效果','Skin 分角色限定：巫女花露限花露少女、星夜晚禮服限 MSLS，錯角色不再套用','背包顯示持有道具，點選改名卡可直接更改角色名稱']};
 let noticeShown=false;
 function showNotice(){if(noticeShown||!restoreDone)return;noticeShown=true;try{
 let hide='';try{hide=localStorage.getItem('hnotice')||''}catch(e){}
@@ -1390,7 +1401,7 @@ function level(){run=false;sfx('level');g.lvFx=1;g.lvUpT=1.6;impactRing(g.x,g.y,
 const own=(g.path?EXTRA[g.path]:[]).filter(u=>(g[u[0]]||0)<10);
 const maxOpts=Object.keys(EVO).filter(k=>(g[k]||0)>=10&&!g.evo[k]).map(k=>['max:'+k,'MAX 進化【'+EVO[k]+'】','點選進化為 MAX 技能，傷害與特效大幅提升']);
 const o=[...maxOpts.slice(0,2),...[...own].sort(()=>R()-.5).slice(0,1)];
-o.push(...[...UP,...own].filter(u=>!o.includes(u)&&(g[u[0]]||0)<10).sort(()=>R()-.5).slice(0,Math.max(0,3-o.length)));ui(`<h1>升到 Lv.${g.lv}！</h1><p>選一項強化</p>`+o.map(u=>`<button onclick="pick('${u[0]}')"><b>${icon(u[0])}${u[1]}</b>${u[0]==='heal'?'':u[0]==='speed'||u[0]==='mag'?`<em>+${u[0]==='speed'?10:25}</em>`:u[0].startsWith('max:')?'<em>MAX</em>':`<em>Lv.${Math.round(g[u[0]])} → ${Math.round(g[u[0]])+1}</em>`}<br>${u[2]}</button>`).join(''))}
+o.push(...[...UP,...own].filter(u=>!o.includes(u)&&(g[u[0]]||0)<10).sort(()=>R()-.5).slice(0,Math.max(0,3-o.length)));ui(`<h1>升到 Lv.${g.lv}！</h1><p>選一項強化</p>`+o.map(u=>`<button ${u[0].startsWith('max:')?'style="background:linear-gradient(135deg,#ffd23f,#ff8a3a,#ff4f86);color:#3a1503;border:3px solid #ffe04a;box-shadow:0 0 22px #ffd23faa;font-weight:900"':''} onclick="pick('${u[0]}')"><b>${icon(u[0])}${u[1]}</b>${u[0]==='heal'?'':u[0]==='speed'||u[0]==='mag'?`<em>+${u[0]==='speed'?10:25}</em>`:u[0].startsWith('max:')?'<em>MAX</em>':`<em>Lv.${Math.round(g[u[0]])} → ${Math.round(g[u[0]])+1}</em>`}<br>${u[2]}</button>`).join(''))}
 function branch(k){g.path=k;pick(PATH[k][2])}
 const EVO={ring:'花露結界',shot:'高粱雨',red:'月老結界',fan:'香霧龍捲',coil:'蚊香大陣',bomb:'葫蘆核彈',rain:'花瓣暴風雨',whip:'緞帶亂舞',spin:'旋舞無雙',slash:'旋風劍舞',hammer:'山崩重錘',bolt:'萬雷天牢',fireball:'香氛隕石',dart:'千鏢追魂',spread:'飛瓶暴雨',poison:'毒霧結界',quake:'大地崩裂',trap:'荊棘陷阱陣',mine:'爆裂雷陣',vortex:'香氛龍捲',rosebomb:'玫瑰核爆',waltz:'花瓣圓舞曲',thrust:'香氛絕劍',frost:'極寒香霧',arrowrain:'月光箭幕',pollen:'花粉結界',cage:'香氛天牢'};
 function pick(k){if(k.startsWith('max:')){const sk=k.slice(4);g.evo[sk]=1;g.note='MAX 技能【'+EVO[sk]+'】！';g.noteT=3;boom(g.x,g.y,260,'#ffd23f',10);sfx('level');stick=null;keys={};run=true;ui('');return}if(k==='heal')g.hp=Math.min(g.maxhp,g.hp+40);else if(k==='speed')g.speed+=10;else if(k==='mag')g.mag+=25;else{g[k]++;
@@ -1731,8 +1742,8 @@ x.fillStyle='#a87e14';x.font='bold 12px system-ui';x.textAlign='center';x.fillTe
 txtB('金幣 '+meta.essence+((g.coinGain||0)?'（本局 +'+g.coinGain+'）':''),L+HW/2+10,110,17,'#ffe9a8')}
 {const bw=Math.min(W-40,520),bx=(W-bw)/2;if(g.boss){const pulse=.75+Math.sin(g.t*6)*.25;box(bx-4,104,bw+8,34,'#2a0a14cc',12);x.strokeStyle=`rgba(255,60,90,${pulse})`;x.lineWidth=2.5;x.beginPath();x.roundRect(bx-4,104,bw+8,34,12);x.stroke();txtB(g.boss.name||'魔王',W/2,114,16,'#ffd23f');bar(bx,122,bw,g.boss.hp/g.boss.max,'#ff8a7a','#c8102e',`${Math.ceil(Math.max(0,g.boss.hp))} / ${Math.ceil(g.boss.max)}`)}
 else if(g.nextBoss-g.t<15)txt('⚠ 魔王將在 '+Math.ceil(g.nextBoss-g.t)+' 秒後來襲',W/2,118,15)}if(g.noteT>0)txt(g.note,W/2,H-165,17);if(cfg.map)minimap();
-{const skills=['ring','shot','red','fan','coil','bomb','rain','whip','spin','slash','hammer','bolt','fireball','dart','spread','poison','quake','trap','mine'].filter(k=>g[k]>0);
-skills.forEach((k,i)=>{const sx=34+i*42,sy=H-112;x.fillStyle='rgba(11,47,40,.78)';x.beginPath();x.arc(sx,sy,18,0,7);x.fill();
+{const skills=['ring','shot','red','range','count','splash','fan','coil','bomb','rain','whip','spin','slash','hammer','bolt','fireball','dart','spread','poison','quake','trap','mine','vortex','rosebomb','waltz','thrust','frost','arrowrain','pollen','cage'].filter(k=>g[k]>0);
+skills.forEach((k,i)=>{const sx=34+(i%8)*42,sy=152+Math.floor(i/8)*42;x.fillStyle='rgba(11,47,40,.78)';x.beginPath();x.arc(sx,sy,18,0,7);x.fill();
 x.strokeStyle=g.evo[k]?'#ffd23f':'#ffe3a3';x.lineWidth=g.evo[k]?3.2:1.8;x.stroke();drawIcon(k,sx,sy,24);if(g.evo[k])txtB('★',sx-13,sy-13,13,'#ffd23f');
 x.fillStyle='#ffd23f';x.beginPath();x.arc(sx+13,sy+13,8.5,0,7);x.fill();x.fillStyle='#3a2a08';x.font='bold 11px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(g[k],sx+13,sy+14)})}
 if(g.combo>=5){const cs=1+Math.max(0,g.comboT-2.7)*1.6;x.save();x.translate(W-86,64);x.scale(cs,cs);x.font='bold 26px system-ui';x.textAlign='center';x.lineWidth=5;x.strokeStyle='#2a0f18';x.strokeText(g.combo+' 連擊',0,0);x.fillStyle=g.combo>=30?'#ffd23f':'#ffb7cf';x.fillText(g.combo+' 連擊',0,0);x.font='bold 13px system-ui';x.fillText('分數 +'+Math.min(g.combo,100)*2+'%',0,20);x.restore()}
