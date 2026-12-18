@@ -867,7 +867,7 @@ sec('角色資料保存','角色資料綁定這個瀏覽器：本機保存、Ind
 sec('帳號與跨裝置同步','到「帳號」分頁註冊帳號（至少 3 字）和密碼（至少 6 字），目前的角色就會綁定帳號。換手機或電腦時登入同一個帳號，主等級、能力點、裝備背包、Skin、寵物和金幣都會同步回來；登入狀態下資料變動會自動同步到雲端。')+
 sec('組隊與討伐模式','到「組隊」分頁：等候區列出公開房，點一下即時加入；也可以建立公開房等人加入，或建立私人房把 6 碼代碼給朋友。組隊 2-4 人，每個人用自己帳號的角色出戰，不重新開始；中途加入會同步房主目前的戰局。全員加入後點「開始組隊冒險」進入組隊地圖，全隊打同一批怪物和魔王。人數越多怪物血量越高、裝備掉落率越高（每多一人 +2%）。房主可在旁邊的討伐視窗開啟討伐模式：難度再提高、魔王每 2 分鐘一隻、裝備掉落率再 +5%、結算金幣額外 +50%。')+
 '<button onclick="exportSave()">匯出存檔碼</button><button onclick="importSave()">匯入存檔碼</button>'+
-sec('其他','每日任務和成就完成給金幣；怪物圖鑑記錄打過的怪物；地獄模式怪物更強但分數和金幣雙倍；結算可生成戰績圖分享。兌換碼到「兌換碼」分頁輸入領獎勵。'))}
+sec('其他','每日任務和成就完成給金幣；怪物圖鑑記錄打過的怪物；地獄模式怪物更強但分數和金幣雙倍；'))}
 function charSelectUI(){const sel=meta.charSel;
 const statRow=(label,a,b)=>'<div style="display:flex;justify-content:space-between;padding:3px 2px;border-bottom:1px solid #ffffff22"><span>'+label+'</span><span><b>'+a+'</b></span></div>';
 const card=(id,name,img,border,bg,desc,stats)=>'<div style="border:2px solid '+border+';border-radius:14px;padding:12px;text-align:center;background:'+bg+';display:flex;flex-direction:column">'+
@@ -1093,7 +1093,7 @@ else{board=[...board.filter(b=>b.name!==name_),{name:name_,power:v}].sort((a,b)=
 try{localStorage.setItem('hpower',JSON.stringify(board))}catch(e){}}}
 const rank=()=>'<h3>戰力值排行榜（僅帳號登錄，每 12 小時刷新）</h3>'+(board.length?'<ol id="rk">'+board.map(b=>`<li>${esc(b.name)}　戰力 ${b.power|0}</li>`).join('')+'</ol>':'<p id="rk">還沒有紀錄，來搶第一名。</p>');
 try{name_=localStorage.getItem('hname')||''}catch(e){}
-const NOTICE={version:'v3.3.2',date:'2026-12-18',items:['結算畫面簡化：只顯示戰績與獎勵，再玩一次／返回主畫面','休閒地圖移除紙娃娃裝備顯示，角色恢復乾淨初心者造型','新增遊戲難度（簡單/普通/困難/地獄/煉獄，獎勵倍率）與自選副本（7 種，含魔王巢穴）','紙娃娃對齊修正：武器不再擋臉、披風收窄貼背、鞋子貼合腳底','修復休閒地圖手機版：按鈕不再全寬擠掉地圖，男女/表情/離開改為小按鈕橫排','休閒地圖紙娃娃完美套用：裝備圖層依四方向與走路步伐貼合身體，武器握手擺動、鞋子交替、帽子貼頭、背向顯示背甲','個人風格化：稱號、頭像框、個人主頁、自訂簽名、擊殺特效、出生光環、表情貼圖、休閒地圖家園裝飾','進入主畫面前先顯示登入畫面：訪客模式／已有帳號／註冊帳號；戰力榜僅帳號登錄，每 12 小時刷新','所有怪物基礎強度調高：血量、數量、生成速度提升','休閒地圖聊天僅保存 1 分鐘，超過自動刪除']};
+const NOTICE={version:'v3.3.3',date:'2026-12-18',items:['完全移除生成戰績圖功能','結算畫面簡化：只顯示戰績與獎勵，再玩一次／返回主畫面','休閒地圖移除紙娃娃裝備顯示，角色恢復乾淨初心者造型','新增遊戲難度（簡單/普通/困難/地獄/煉獄，獎勵倍率）與自選副本（7 種，含魔王巢穴）','紙娃娃對齊修正：武器不再擋臉、披風收窄貼背、鞋子貼合腳底','修復休閒地圖手機版：按鈕不再全寬擠掉地圖，男女/表情/離開改為小按鈕橫排','休閒地圖紙娃娃完美套用：裝備圖層依四方向與走路步伐貼合身體，武器握手擺動、鞋子交替、帽子貼頭、背向顯示背甲','個人風格化：稱號、頭像框、個人主頁、自訂簽名、擊殺特效、出生光環、表情貼圖、休閒地圖家園裝飾','進入主畫面前先顯示登入畫面：訪客模式／已有帳號／註冊帳號；戰力榜僅帳號登錄，每 12 小時刷新','所有怪物基礎強度調高：血量、數量、生成速度提升']};
 let noticeShown=false;
 function showNotice(){if(noticeShown||!restoreDone)return;noticeShown=true;try{
 let hide='';try{hide=localStorage.getItem('hnotice')||''}catch(e){}
@@ -1363,7 +1363,7 @@ entered=true;ui(`<h1>花露大掃蕩</h1><h2>${win?'全屋清香，通關！':'�
 <p>${lootEq.length?lootEq.map(it=>'<span style="color:'+RARITY[it.rarity][1]+'">'+RARITY[it.rarity][0]+'【'+it.name+'】</span> '+statText(it)).join('<br>'):'本場沒有獲得裝備'}</p>
 <h3>獲得道具</h3>
 <p>${Object.keys(lootItems).length?Object.entries(lootItems).map(([n,c])=>n+' x'+c).join('、'):'本場沒有獲得道具'}</p>
-</div><button class="startBtn" onclick="begin()">再玩一次</button><button onclick="home()">返回主畫面</button><button onclick="shareImg(${s})">生成戰績圖</button>`)}
+</div><button class="startBtn" onclick="begin()">再玩一次</button><button onclick="home()">返回主畫面</button>`)}
 function shareImg(s){const c=document.createElement('canvas');c.width=900;c.height=540;const g2=c.getContext('2d');
 const bg=g2.createLinearGradient(0,0,0,540);bg.addColorStop(0,'#175645');bg.addColorStop(1,'#0b2f28');g2.fillStyle=bg;g2.fillRect(0,0,900,540);
 g2.strokeStyle='#ffe3a3';g2.lineWidth=6;g2.strokeRect(18,18,864,504);
