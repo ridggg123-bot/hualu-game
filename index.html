@@ -604,7 +604,7 @@ const skinDef=()=>SKINS.find(k=>k[0]===meta.skin)||SKINS[0];
 function buySkin(id){const sk=SKINS.find(k=>k[0]===id);if(!sk)return;
 if(!meta.skins[id]){const pr=shopPrice('skin',id,sk[2]);if(meta.essence<pr)return;meta.essence-=pr;meta.skins[id]=1}
 meta.skin=id;saveMeta();sfx('item');shopUI()}
-const SHOP_ITEMS=[['revive','復活幣',150,'死亡時自動復活，體力回一半'],['xp2','經驗加倍卡',120,'下一局經驗值雙倍'],['ess2','金幣加倍卡',120,'下一局金幣雙倍'],['chest','開局寶箱',100,'下一局開場三選一'],['luck','幸運符',100,'下一局掉落率提高']];
+const SHOP_ITEMS=[['revive','復活幣',150,'死亡時自動復活，體力回一半'],['xp2','經驗加倍卡',120,'下一局經驗值雙倍'],['ess2','金幣加倍卡',120,'下一局金幣雙倍'],['chest','開局寶箱',100,'下一局開場三選一'],['luck','幸運符',100,'下一局掉落率提高'],['rename','改名卡',50000,'更改角色名稱一次']];
 const TRAILS=[['none','無尾跡',0],['petal','花瓣尾跡',300],['star','星光尾跡',450],['flame','火焰尾跡',600]];
 const FRAMES=[['normal','普通名牌',0],['goldframe','黃金名牌框',350],['rainbow','彩虹名牌框',650]];
 meta.inv=meta.inv||{};meta.use=meta.use||{};meta.trails=meta.trails||{none:1};meta.trail=meta.trail||'none';
@@ -615,7 +615,9 @@ return all[seed%all.length]}
 function shopPrice(kind,id,base){const sale=saleOf();return sale[0]===kind&&sale[1]===id?Math.round(base*.7):base}
 function buyItem(id){const it=SHOP_ITEMS.find(k=>k[0]===id),price=shopPrice('item',id,it[2]);
 if(meta.essence<price)return;meta.essence-=price;meta.inv[id]=(meta.inv[id]||0)+1;saveMeta();sfx('item');shopUI()}
-function toggleUse(id){if(!(meta.inv[id]>0))return;meta.use[id]=meta.use[id]?0:1;saveMeta();shopUI()}
+function useRename(){if(!(meta.inv.rename>0))return;const el=document.querySelector('#renameIn');const v=el?el.value.trim():'';
+if(!v){hAlert('請輸入新名稱');return}meta.inv.rename--;name_=v;meta.nameLocked=1;try{localStorage.setItem('hname',v)}catch(e){}saveMeta(true);submitPower();hAlert('改名成功：'+v);shopUI()}
+function toggleUse(id){if(id==='rename')return;if(!(meta.inv[id]>0))return;meta.use[id]=meta.use[id]?0:1;saveMeta();shopUI()}
 function buyEquipBox(){if(meta.essence<400)return;meta.essence-=400;const it=genEquip(1);meta.bag.push(it);
 gachaMsg='裝備寶箱開出'+RARITY[it.rarity][0]+'【'+it.name+'】（'+statText(it)+'），已放入背包';saveMeta();sfx('level');shopUI()}
 function buyTrail(id){const t=TRAILS.find(k=>k[0]===id);
@@ -634,7 +636,7 @@ let gachaMsg='';
 function gacha(){if(meta.essence<100)return;meta.essence-=100;const r=R();
 if(r<.02&&!meta.skins.gold){meta.skins.gold=1;gachaMsg='大獎！解鎖黃金聖裝 Skin！'}
 else if(r<.12){const it=genEquip(1);meta.bag.push(it);gachaMsg='抽中'+RARITY[it.rarity][0]+'裝備【'+it.name+'】放入背包'}
-else if(r<.42){const it=SHOP_ITEMS[R()*SHOP_ITEMS.length|0];meta.inv[it[0]]=(meta.inv[it[0]]||0)+1;gachaMsg='抽中道具【'+it[1]+'】'}
+else if(r<.42){const it=SHOP_ITEMS[R()*5|0];meta.inv[it[0]]=(meta.inv[it[0]]||0)+1;gachaMsg='抽中道具【'+it[1]+'】'}
 else{const amt=r<.75?60:r<.93?160:420;meta.essence+=amt;gachaMsg='抽中金幣 +'+amt}
 saveMeta();sfx('level');shopUI()}
 function redeem(){const code=($('#code').value||'').trim().toUpperCase();if(!code||meta.codes[code]){gachaMsg='兌換碼無效或已使用';redeemUI();return}
@@ -895,7 +897,7 @@ ui('<h1>商城</h1>'+tabBar('shop')+'<div style="position:sticky;top:0;backgroun
 '<p>今日特價：'+sale[2]+' 七折</p>'+skinUI()+
 '<h3>消耗道具</h3><div class="grid">'+SHOP_ITEMS.map(([id,name,price,desc])=>{const pr=shopPrice('item',id,price);
 return `<button ${meta.essence<pr?'disabled':''} onclick="buyItem('${id}')"><b>${icon(id)}${name}</b>（持有 ${meta.inv[id]||0}）<small>${desc}｜${need(pr)}${pr<price?'（特價）':''}</small></button>`+
-`<button ${meta.inv[id]>0?'':'disabled'} onclick="toggleUse('${id}')">${name}：${meta.use[id]?'下一局使用':'未啟用'}<small>點選切換</small></button>`}).join('')+'</div>'+
+id==='rename'?`<span><input id="renameIn" maxlength="10" placeholder="輸入新名稱" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px"><button ${meta.inv[id]>0?'':'disabled'} onclick="useRename()">使用改名卡</button></span>`:`<button ${meta.inv[id]>0?'':'disabled'} onclick="toggleUse('${id}')">${name}：${meta.use[id]?'下一局使用':'未啟用'}<small>點選切換</small></button>`}).join('')+'</div>'+
 '<h3>裝備寶箱</h3>'+(gachaMsg?'<p>'+gachaMsg+'</p>':'')+
 `<button ${meta.essence<400?'disabled':''} onclick="buyEquipBox()">隨機裝備寶箱（${need(400)}）<small>開出稀有以上裝備放入背包，到裝備分頁更換</small></button>`+
 '<h3>外觀</h3><div class="grid">'+
@@ -1094,7 +1096,7 @@ else{board=[...board.filter(b=>b.name!==name_),{name:name_,power:v}].sort((a,b)=
 try{localStorage.setItem('hpower',JSON.stringify(board))}catch(e){}}}
 const rank=()=>'<h3>戰力值排行榜（僅帳號登錄，每 12 小時刷新）</h3>'+(board.length?'<ol id="rk">'+board.map(b=>`<li>${esc(b.name)}　戰力 ${b.power|0}</li>`).join('')+'</ol>':'<p id="rk">還沒有紀錄，來搶第一名。</p>');
 try{name_=localStorage.getItem('hname')||''}catch(e){}
-const NOTICE={version:'v3.4.0',date:'2026-12-18',items:['花露少女與 MSLS 新增八方向移動圖，依移動方向轉向；受傷/待機維持原姿勢','關卡拾取金幣改為當局累積，結算時才加入主畫面金幣','完整功能檢查修復：個人主頁黃金頭像框顯示、移除殘留戰績圖程式','完全移除生成戰績圖功能','結算畫面簡化：只顯示戰績與獎勵，再玩一次／返回主畫面','休閒地圖移除紙娃娃裝備顯示，角色恢復乾淨初心者造型','新增遊戲難度（簡單/普通/困難/地獄/煉獄，獎勵倍率）與自選副本（7 種，含魔王巢穴）','紙娃娃對齊修正：武器不再擋臉、披風收窄貼背、鞋子貼合腳底','修復休閒地圖手機版：按鈕不再全寬擠掉地圖，男女/表情/離開改為小按鈕橫排','休閒地圖紙娃娃完美套用：裝備圖層依四方向與走路步伐貼合身體，武器握手擺動、鞋子交替、帽子貼頭、背向顯示背甲']};
+const NOTICE={version:'v3.4.2',date:'2026-12-18',items:['八方向走路自然化：移除傾斜扭曲，改步伐上下律動與輕微搖擺','角色名稱首次設定後鎖定不可更改；商城新增改名卡 50000 金幣','花露少女與 MSLS 新增八方向移動圖，依移動方向轉向；受傷時同方向圖閃爍表現','關卡拾取金幣改為當局累積，結算時才加入主畫面金幣','完整功能檢查修復：個人主頁黃金頭像框顯示、移除殘留戰績圖程式','完全移除生成戰績圖功能','結算畫面簡化：只顯示戰績與獎勵，再玩一次／返回主畫面','休閒地圖移除紙娃娃裝備顯示，角色恢復乾淨初心者造型','新增遊戲難度（簡單/普通/困難/地獄/煉獄，獎勵倍率）與自選副本（7 種，含魔王巢穴）','紙娃娃對齊修正：武器不再擋臉、披風收窄貼背、鞋子貼合腳底']};
 let noticeShown=false;
 function showNotice(){if(noticeShown||!restoreDone)return;noticeShown=true;try{
 let hide='';try{hide=localStorage.getItem('hnotice')||''}catch(e){}
@@ -1123,11 +1125,11 @@ function loginGate(){ui('<h1>花露大掃蕩</h1><p>明星花露水主題割草�
 '<button onclick="loginAccount()">登入帳號</button>'+
 '<h3>註冊帳號</h3><p>註冊後角色資料綁定帳號，換裝置登入即可還原，並可登錄戰力榜。</p>'+
 '<button onclick="registerAccount()">註冊帳號</button>'))}
-function home(end){if(!entered&&!end){loginGate();return}ui(`<h1>花露大掃蕩</h1>${tabBar('home')}<p class="essence">${icon('essence')}金幣：${meta.essence}　主等級 Lv.${meta.char.lv}　戰力值：${powerValue()}</p>${end||'<p>拖曳畫面或用 WASD／方向鍵移動，香氣會自動攻擊。場景每分鐘輪換、怪物越來越強，每 3 分鐘魔王來襲；按空白鍵或右下按鈕可衝刺閃避，撐得越久越厲害。</p>'}<input id="n" maxlength="10" placeholder="你的暱稱" value="${esc(name_)}">${diffDungeonUI()}<button class="startBtn" onclick="begin()">${end?'再玩一次':'開始冒險'}</button>
+function home(end){if(!entered&&!end){loginGate();return}ui(`<h1>花露大掃蕩</h1>${tabBar('home')}<p class="essence">${icon('essence')}金幣：${meta.essence}　主等級 Lv.${meta.char.lv}　戰力值：${powerValue()}</p>${end||'<p>拖曳畫面或用 WASD／方向鍵移動，香氣會自動攻擊。場景每分鐘輪換、怪物越來越強，每 3 分鐘魔王來襲；按空白鍵或右下按鈕可衝刺閃避，撐得越久越厲害。</p>'}<input id="n" maxlength="10" placeholder="你的暱稱（設定後不可更改，改名需改名卡）" value="${esc(name_)}" ${meta.nameLocked?'disabled':''}>${meta.nameLocked?'<p>角色名稱已鎖定，改名請到商城購買改名卡（50000 金幣）</p>':''}${diffDungeonUI()}<button class="startBtn" onclick="begin()">${end?'再玩一次':'開始冒險'}</button>
 <button onclick="profileUI()">個人主頁（稱號／簽名）</button><button onclick="casualMap()">休閒地圖（小泥人聊天）</button><button onclick="dexUI()">怪物圖鑑（${Object.keys(meta.dex).length} / 13）</button>
 <h3>每日任務</h3>${dailyQuests().quests.map((q,i)=>`<button ${q.prog>=q.target&&!q.claimed?'':'disabled'} onclick="claimDaily(${i})">${q.label} ${Math.min(q.prog,q.target)} / ${q.target}${q.claimed?'（已領取）':q.prog>=q.target?'（領取金幣 +40）':''}</button>`).join('')}
 <h3>成就 ${Object.keys(meta.ach).length} / ${ACH.length}</h3><p>${ACH.map(a=>meta.ach[a[0]]?'★ '+a[1]:'☆ '+a[2]).join('<br>')}</p><div id="lb">${rank()}</div>`);showNotice()}
-function classSelect(){const nEl=$('#n');if(nEl&&nEl.value.trim()){name_=nEl.value.trim();try{localStorage.setItem('hname',name_)}catch(e){}}const eq=equipStats();
+function classSelect(){const nEl=$('#n');if(nEl&&nEl.value.trim()){name_=nEl.value.trim();try{localStorage.setItem('hname',name_)}catch(e){}if(name_&&name_!=='香香俠'&&!meta.nameLocked){meta.nameLocked=1;saveMeta()}}const eq=equipStats();
 const eqText=Object.entries(eq).filter(([,v])=>v).map(([k,v])=>({power:'傷害',hp:'血量',speed:'速度',mag:'磁吸',armor:'護甲',regen:'回復',crit:'暴擊',luk:'幸運'}[k]||k)+' +'+v).join('、')||'無';
 const armed=['revive','xp2','ess2','chest','luck'].filter(id=>meta.use[id]&&meta.inv[id]>0)
 .map(id=>SHOP_ITEMS.find(k=>k[0]===id)[1]).join('、')||'無';
@@ -1620,7 +1622,7 @@ if(g.pet)drawPet();
 if(meta.trail!=='none'&&g.moving&&R()<.75){const tc={petal:'#ffb7cf',star:'#ffe27a',flame:'#ff8a3a'}[meta.trail];
 g.parts.push({x:g.x-g.vx*.12+(R()-.5)*22,y:g.y+38,vx:-g.vx*.12,vy:-24-R()*30,life:.6,c:tc,rot:R()*7,vr:6,kind:meta.trail==='flame'?'smoke':meta.trail==='star'?'spark':'petal'})}
 const die=g.dying>0?1-g.dying/2.4:0;
-let im8=null;if(!g.hidden&&g.moving&&g.hurt<=0&&!die){const ang=Math.atan2(g.vy||0,g.vx||0);const sector=Math.round(((ang-Math.PI/2)/(Math.PI/4))+8)%8;const map=[0,7,6,5,4,3,2,1];im8=(g.msls?DIR8.msls:DIR8.girl)[map[sector]]}
+let im8=null;if(!g.hidden&&(g.moving||g.hurt>0)&&!die){const ang=Math.atan2(g.vy||0,g.vx||0);const sector=Math.round(((ang-Math.PI/2)/(Math.PI/4))+8)%8;const map=[0,7,6,5,4,3,2,1];im8=(g.msls?DIR8.msls:DIR8.girl)[map[sector]]}
 const im=im8||(g.hidden?HIMG[die||g.hurt>0?1:g.moving||g.dash>0?0:2]:g.msls?MSIMG[die?3:g.hurt>0?1:g.moving||g.dash>0?0:2]:IMG[die?(die<.25?3:4):g.poseT>0?g.pose:g.moving?1:0]);if(im.complete&&im.height){const k=(g.hidden?142:g.msls?126:118)/im.height,step=Math.sin(g.stepPh||0),breath=Math.sin(g.t*2.1),lift=die?Math.max(0,Math.sin(die*12))*(die<.25?18:0):g.moving?Math.abs(step)*(g.msls?3+3*(g.spdR||0):5+7*(g.spdR||0)):Math.max(0,breath)*2.5,sq=die?1:g.moving?1+step*(g.msls?.018:.045)*(g.spdR||0):1+breath*.016;
 if(meta.skin==='gold'&&g.dying<=0){x.save();x.translate(g.x-g.face*16,g.y-38);x.rotate(g.face*.22+Math.sin(g.t*6)*.06);
 const cg=x.createLinearGradient(0,0,0,92);cg.addColorStop(0,'rgba(255,210,63,.9)');cg.addColorStop(1,'rgba(200,120,20,.25)');
@@ -1631,9 +1633,9 @@ for(const t of g.trail){x.globalAlpha=t.life*1.4;drawGirl(skinImage(im),k,t.x,t.
 shadow(g.x,g.y+50,40-lift*.7,12,.48);shadow(g.x,g.y+49,24-lift*.5,7,.5);
 {const np=Math.min(8,2+Math.floor(metaTotal()/6)+Math.floor(g.lv/4));for(let i=0;i<np;i++){const a=g.t*2.2+i*6.283/np,px=g.x+Math.cos(a)*46,py=g.y+6+Math.sin(a)*20;x.save();x.translate(px,py);x.rotate(a+1.2);x.globalAlpha=.85;x.fillStyle=g.lv>=8?'#ffe04a':'#ffb7cf';x.beginPath();x.ellipse(0,0,6,3,0,0,7);x.fill();x.restore()}x.globalAlpha=1}x.save();x.translate(g.x,g.y+48-lift);
 const lean=die?Math.sin(die*14)*(1-die)*.25:(Math.max(-.22,Math.min(.22,(g.vx||0)/620))+step*.035*(g.spdR||0))*(g.msls?.45:1)+(g.msls&&g.moving?Math.sin(g.stepPh*.5)*.03*(g.spdR||0):0);
-x.rotate(lean);x.scale(die?1+die*.15:(im8?1:g.hidden?-g.face2:g.face2)*(g.dash>0&&!g.hidden&&!g.msls?Math.cos(g.t*30):(2-sq)*(1+Math.abs(g.vx||0)/(g.msls?5200:2600))),die?1-die*.2:sq);
+x.rotate(im8?Math.sin(g.stepPh||0)*.045:lean);x.scale(die?1+die*.15:(im8?1:g.hidden?-g.face2:g.face2)*(g.dash>0&&!g.hidden&&!g.msls?Math.cos(g.t*30):(2-sq)*(1+Math.abs(g.vx||0)/(g.msls?5200:2600))),die?1-die*.2:im8?1+Math.sin((g.stepPh||0)*2)*.015:sq);
 x.globalAlpha=die>.6?Math.max(0,(1-die)*2.5):g.iframes>0?.75:g.hurt>0&&(g.t*16|0)%2?.45:1;
-x.transform(1,0,die?0:(-(g.vx||0)/2400+step*.03*(g.spdR||0))*(g.msls?.4:1),1,0,0);drawGirl(skinImage(im),k,0,0);x.restore();x.globalAlpha=1;
+x.transform(1,0,die||im8?0:(-(g.vx||0)/2400+step*.03*(g.spdR||0))*(g.msls?.4:1),1,0,0);drawGirl(skinImage(im),k,0,0);x.restore();x.globalAlpha=1;
 drawSkinFx();if(meta.titleSel){x.save();x.font='bold 14px system-ui';x.textAlign='center';x.lineWidth=4;x.strokeStyle='rgba(60,30,0,.85)';const tt='【'+meta.titleSel+'】';x.strokeText(tt,g.x,g.y-118);x.fillStyle='#ffd23f';x.fillText(tt,g.x,g.y-118);x.restore()}}
 for(const q of g.rings||[]){const pr=1-q.life/.34,rr2=q.r0+(q.r-q.r0)*pr;
 x.save();x.globalCompositeOperation='lighter';x.globalAlpha=(1-pr)*.95;x.strokeStyle=q.c;x.lineWidth=9*(1-pr)+2;x.shadowColor=q.c;x.shadowBlur=18;
