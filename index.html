@@ -676,7 +676,7 @@ function equipSlotUI(slot){const label=SLOTS.find(x=>x[0]===slot)[1];
 const items=meta.bag.filter(it=>it.slot===slot).sort((a,b)=>((meta.equipped[slot]===b.id)-(meta.equipped[slot]===a.id))||itemScore(b)-itemScore(a));
 const d=document.createElement('div');d.id='equipWin';
 d.style.cssText='position:fixed;inset:0;background:rgba(4,20,16,.66);display:flex;align-items:center;justify-content:center;z-index:98;padding:18px;box-sizing:border-box';
-d.innerHTML='<div style="background:linear-gradient(160deg,#175645,#0b2f28);border:2px solid #ffe3a3;border-radius:18px;max-width:460px;width:100%;max-height:86vh;overflow:auto;padding:20px 22px;color:#fff8ec">'+
+d.innerHTML='<div style="background:linear-gradient(160deg,#175645,#0b2f28);border:2px solid #ffe3a3;border-radius:18px;max-width:460px;width:100%;max-height:78vh;overflow:auto;padding:20px 22px 76px;color:#fff8ec">'+
 '<h2 style="margin-top:0;color:#ffe3a3">'+icon(slot)+'選擇'+label+'</h2>'+
 (items.length?items.map(it=>{const on=meta.equipped[slot]===it.id;
 return `<button style="width:100%;margin-bottom:8px;text-align:left" onclick="equipFromWin('${it.id}')"><b>${it.name}</b> <span style="color:${RARITY[it.rarity][1]}">${RARITY[it.rarity][0]}</span>${on?' <span style="background:#ffd23f;color:#4a2a08;border-radius:6px;padding:1px 7px;font-weight:800">E 已裝上</span>':''}<small>${statText(it)}｜${on?'點選卸下':'點選裝上'}</small></button>`+
@@ -895,7 +895,7 @@ return `<button ${meta.essence<pr?'disabled':''} onclick="buyItem('${id}')"><b>$
 TRAILS.map(([id,name,price])=>`<button ${!meta.trails[id]&&meta.essence<price?'disabled':''} onclick="buyTrail('${id}')"><b>${name}</b><small>${meta.trail===id?'使用中':meta.trails[id]?'點選使用':need(price)}</small></button>`).join('')+
 FRAMES.map(([id,name,price])=>`<button ${!meta.frames[id]&&meta.essence<price?'disabled':''} onclick="buyFrame('${id}')"><b>${name}</b><small>${meta.frame===id?'使用中':meta.frames[id]?'點選使用':need(price)}</small></button>`).join('')+
 '</div><h3>寵物</h3><div class="grid">'+PETS.map(([id,name,price,desc])=>`<button ${!meta.pets[id]&&meta.essence<price?'disabled':''} onclick="buyPet('${id}')"><b>${name}</b><small>${desc}｜${meta.petSel===id?'出戰中':meta.pets[id]?'點選出戰':need(price)}</small></button>`).join('')+'</div>'+
-'<h3>扭蛋</h3>'+(gachaMsg?'<p>'+gachaMsg+'</p>':'')+
+styleUI()+'<h3>扭蛋</h3>'+(gachaMsg?'<p>'+gachaMsg+'</p>':'')+
 `<button ${meta.essence<100?'disabled':''} onclick="gacha()">扭蛋一次（'+need(100)+'）</button>`+
 
 '<button onclick="home()">返回主畫面</button>')}
@@ -903,7 +903,28 @@ function shopUI_old(){ui('<h1>商城</h1><p class="essence">金幣：'+meta.esse
 const skinUI=()=>'<h3>Skin</h3><div class="grid">'+SKINS.map(([id,name,price,f,desc,color])=>{
 const own=meta.skins[id],using=meta.skin===id;
 const pr=shopPrice('skin',id,price);return `<button ${!own&&meta.essence<pr?'disabled':''} onclick="buySkin('${id}')"><span style="display:inline-block;width:20px;height:20px;border-radius:50%;background:${color};border:2px solid #ffe3a3;vertical-align:-5px;margin-right:6px"></span><b>${name}</b><small>${desc}${using?'｜使用中':own?'｜點選使用':'｜'+need(pr)+(pr<price?'（特價）':'')}</small></button>`}).join('')+'</div>';try{Object.assign(meta,JSON.parse(localStorage.getItem('hmeta')))}catch(e){}
-meta.stats=Object.assign({kills:0,boss:0,best:0,combo:0,elite:0},meta.stats);meta.ach=meta.ach||{};meta.dex=meta.dex||{};
+meta.stats=Object.assign({kills:0,boss:0,best:0,combo:0,elite:0},meta.stats);
+meta.titleSel=meta.titleSel||'';meta.signature=meta.signature||'';meta.killFx=meta.killFx||'petal';meta.aura=meta.aura||'none';meta.decor=meta.decor||'none';meta.styleOwned=meta.styleOwned||{};
+const TITLES=[['','無稱號',()=>true],['清掃新手','清掃新手',()=>meta.ach.k100],['清掃宗師','清掃宗師',()=>meta.ach.k2000],['魔王剋星','魔王剋星',()=>meta.ach.b1],['魔王獵人','魔王獵人',()=>meta.ach.b5],['不死傳說','不死傳說',()=>meta.ach.t600],['連擊宗師','連擊宗師',()=>meta.ach.c80],['滅蚊大師','滅蚊大師',()=>meta.stats.kills>=5000],['花露傳人','花露傳人',()=>meta.char&&meta.char.lv>=10]];
+const KILLFX=[['petal','花瓣爆裂',0],['star','星星爆裂',300],['flame','火焰爆裂',500],['rainbow','彩虹爆裂',800]];
+const AURAS=[['none','無光環',0],['pink','櫻花光環',300],['gold','黃金光環',600],['rainbow','彩虹光環',900]];
+const DECORS=[['none','無裝飾',0],['house','小屋',500],['stall','香氛攤位',700],['garden','小花園',400]];
+function buyStyle(kind,id,price){if(!meta.styleOwned[kind+id]){if(meta.essence<price)return;meta.essence-=price;meta.styleOwned[kind+id]=1}
+if(kind==='fx')meta.killFx=id;if(kind==='aura')meta.aura=id;if(kind==='decor')meta.decor=id;saveMeta();sfx('item');shopUI()}
+function profileUI(){const frameColor=meta.frame==='gold'?'#ffd23f':meta.frame==='rainbow'?'#ff8fb1':'#ffe3a3';
+ui('<h1>個人主頁</h1>'+tabBar('home')+
+'<div style="text-align:center"><div style="display:inline-block;border:5px solid '+frameColor+';border-radius:24px;padding:8px;background:#123c33"><img src="'+(meta.charSel==='msls'?MSIMG[2].src:IMG[1].src)+'" style="height:150px"></div>'+
+(meta.titleSel?'<div style="color:#ffd23f;font-weight:800;margin-top:6px">【'+esc(meta.titleSel)+'】</div>':'')+
+'<h2 style="margin:4px">'+esc(name_||'香香俠')+'</h2><p>'+esc(meta.signature||'還沒有簽名')+'</p></div>'+
+'<p class="essence">戰力值 '+powerValue()+'　主等級 Lv.'+meta.char.lv+'　金幣 '+meta.essence+'</p>'+
+'<p>累計擊殺 '+meta.stats.kills+'　擊退魔王 '+meta.stats.boss+'　最佳存活 '+Math.floor(meta.stats.best)+' 秒　最高連擊 '+meta.stats.combo+'</p>'+
+'<p>成就 '+Object.keys(meta.ach).length+' / '+ACH.length+'　寵物 '+(PETS.find(x=>x[0]===meta.petSel)||['','無'])[1]+'　Skin '+(SKINS.find(x=>x[0]===meta.skin)||['','櫻花粉'])[1]+'</p>'+
+'<h3>稱號（成就解鎖）</h3><div class="grid">'+TITLES.map(([id,label,cond])=>'<button '+(cond()?'':'disabled')+' onclick="meta.titleSel=\''+id+'\';saveMeta();profileUI()"><b>'+label+'</b><small>'+(meta.titleSel===id?'使用中':cond()?'點選使用':'尚未解鎖')+'</small></button>').join('')+'</div>'+
+'<h3>自訂簽名</h3><input id="sigIn" maxlength="30" placeholder="一句話自我介紹" value="'+esc(meta.signature)+'"><button onclick="meta.signature=document.querySelector(\'#sigIn\').value.trim();saveMeta();profileUI()">儲存簽名</button>'+
+'<button onclick="home()">返回主畫面</button>')}
+function styleUI(){const sec=(title,kind,list,cur)=>'<h3>'+title+'</h3><div class="grid">'+list.map(([id,name,price])=>'<button '+(!meta.styleOwned[kind+id]&&price&&meta.essence<price?'disabled':'')+' onclick="buyStyle(\''+kind+'\',\''+id+'\','+price+')"><b>'+name+'</b><small>'+(cur===id?'使用中':meta.styleOwned[kind+id]||!price?'點選使用':need(price))+'</small></button>').join('')+'</div>';
+return sec('擊殺特效','fx',KILLFX,meta.killFx)+sec('出生光環','aura',AURAS,meta.aura)+sec('休閒地圖家園裝飾','decor',DECORS,meta.decor)+'<p>稱號、頭像框、簽名在個人主頁設定；頭像框沿用上方名牌框。</p>'}
+meta.ach=meta.ach||{};meta.dex=meta.dex||{};
 const ACH=[['k100','清掃新手','累計擊殺 100 隻',30,()=>meta.stats.kills>=100],['k500','清掃達人','累計擊殺 500 隻',80,()=>meta.stats.kills>=500],['k2000','清掃宗師','累計擊殺 2000 隻',200,()=>meta.stats.kills>=2000],['b1','魔王剋星','擊退魔王 1 次',50,()=>meta.stats.boss>=1],['b5','魔王獵人','擊退魔王 5 次',150,()=>meta.stats.boss>=5],['t180','撐過三分鐘','單局存活 180 秒',40,()=>meta.stats.best>=180],['t360','撐過六分鐘','單局存活 360 秒',100,()=>meta.stats.best>=360],['t600','不死傳說','單局存活 600 秒',250,()=>meta.stats.best>=600],['c30','連擊高手','達成 30 連擊',60,()=>meta.stats.combo>=30],['c80','連擊宗師','達成 80 連擊',180,()=>meta.stats.combo>=80]];
 function checkAch(){for(const[id,name,desc,reward,cond]of ACH)if(!meta.ach[id]&&cond()){meta.ach[id]=1;meta.essence+=reward;saveMeta();if(g){g.note='成就達成【'+name+'】金幣 +'+reward;g.noteT=3}sfx('level')}}
 const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -1066,7 +1087,7 @@ else{board=[...board.filter(b=>b.name!==name_),{name:name_,power:v}].sort((a,b)=
 try{localStorage.setItem('hpower',JSON.stringify(board))}catch(e){}}}
 const rank=()=>'<h3>戰力值排行榜（僅帳號登錄，每 12 小時刷新）</h3>'+(board.length?'<ol id="rk">'+board.map(b=>`<li>${esc(b.name)}　戰力 ${b.power|0}</li>`).join('')+'</ol>':'<p id="rk">還沒有紀錄，來搶第一名。</p>');
 try{name_=localStorage.getItem('hname')||''}catch(e){}
-const NOTICE={version:'v3.1.0',date:'2026-12-18',items:['進入主畫面前先顯示登入畫面：訪客模式／已有帳號／註冊帳號；戰力榜僅帳號登錄，每 12 小時刷新','所有怪物基礎強度調高：血量、數量、生成速度提升','休閒地圖聊天僅保存 1 分鐘，超過自動刪除','遊戲搬到 Muse 空間，訊息改為遊戲內彈窗顯示','升級時顯示 LV UP! 金字特效','Skin 小物件移到頭側，不再擋到名稱','修復休閒地圖改名打字時小人跟著移動、空白鍵打不進去','名稱名牌上移，不再被帽子擋到','修復 MSLS 無法套用 Skin，深綠禮服可換色','休閒地圖顯示持有武器與全身裝備效果，武器依稀有度發光']};
+const NOTICE={version:'v3.2.0',date:'2026-12-18',items:['個人風格化：稱號、頭像框、個人主頁、自訂簽名、擊殺特效、出生光環、表情貼圖、休閒地圖家園裝飾','進入主畫面前先顯示登入畫面：訪客模式／已有帳號／註冊帳號；戰力榜僅帳號登錄，每 12 小時刷新','所有怪物基礎強度調高：血量、數量、生成速度提升','休閒地圖聊天僅保存 1 分鐘，超過自動刪除','遊戲搬到 Muse 空間，訊息改為遊戲內彈窗顯示','升級時顯示 LV UP! 金字特效','Skin 小物件移到頭側，不再擋到名稱','修復休閒地圖改名打字時小人跟著移動、空白鍵打不進去','名稱名牌上移，不再被帽子擋到','修復 MSLS 無法套用 Skin，深綠禮服可換色']};
 let noticeShown=false;
 function showNotice(){if(noticeShown||!restoreDone)return;noticeShown=true;try{
 let hide='';try{hide=localStorage.getItem('hnotice')||''}catch(e){}
@@ -1096,7 +1117,7 @@ function loginGate(){ui('<h1>花露大掃蕩</h1><p>明星花露水主題割草�
 '<h3>註冊帳號</h3><p>註冊後角色資料綁定帳號，換裝置登入即可還原，並可登錄戰力榜。</p>'+
 '<button onclick="registerAccount()">註冊帳號</button>'))}
 function home(end){if(!entered&&!end){loginGate();return}ui(`<h1>花露大掃蕩</h1>${tabBar('home')}<p class="essence">${icon('essence')}金幣：${meta.essence}　主等級 Lv.${meta.char.lv}　戰力值：${powerValue()}</p>${end||'<p>拖曳畫面或用 WASD／方向鍵移動，香氣會自動攻擊。場景每分鐘輪換、怪物越來越強，每 3 分鐘魔王來襲；按空白鍵或右下按鈕可衝刺閃避，撐得越久越厲害。</p>'}<input id="n" maxlength="10" placeholder="你的暱稱" value="${esc(name_)}">${diffBtns()}<button onclick="set('hell',cfg.hell?0:1);home()">${cfg.hell?'地獄模式（分數與金幣雙倍）':'普通模式'}</button><button class="startBtn" onclick="begin()">${end?'再玩一次':'開始冒險'}</button>
-<button onclick="casualMap()">休閒地圖（小泥人聊天）</button><button onclick="dexUI()">怪物圖鑑（${Object.keys(meta.dex).length} / 13）</button>
+<button onclick="profileUI()">個人主頁（稱號／簽名）</button><button onclick="casualMap()">休閒地圖（小泥人聊天）</button><button onclick="dexUI()">怪物圖鑑（${Object.keys(meta.dex).length} / 13）</button>
 <h3>每日任務</h3>${dailyQuests().quests.map((q,i)=>`<button ${q.prog>=q.target&&!q.claimed?'':'disabled'} onclick="claimDaily(${i})">${q.label} ${Math.min(q.prog,q.target)} / ${q.target}${q.claimed?'（已領取）':q.prog>=q.target?'（領取金幣 +40）':''}</button>`).join('')}
 <h3>成就 ${Object.keys(meta.ach).length} / ${ACH.length}</h3><p>${ACH.map(a=>meta.ach[a[0]]?'★ '+a[1]:'☆ '+a[2]).join('<br>')}</p><div id="lb">${rank()}</div>`);showNotice()}
 function classSelect(){const nEl=$('#n');if(nEl&&nEl.value.trim()){name_=nEl.value.trim();try{localStorage.setItem('hname',name_)}catch(e){}}const eq=equipStats();
@@ -1127,6 +1148,11 @@ const chibiCache={};
 function chibiImg(kind){const key=CHIBI_IMG[kind]?kind:'girl';
 if(!chibiCache[key]){const im=new Image();im.src=CHIBI_IMG[key];chibiCache[key]=im}return chibiCache[key]}
 let casual=null;
+function drawDecor(c2,x,y,kind){if(!kind||kind==='none')return;c2.save();c2.translate(x,y);
+if(kind==='house'){c2.fillStyle='#f2d5a0';c2.fillRect(-34,-30,68,44);c2.fillStyle='#c94f6d';c2.beginPath();c2.moveTo(-42,-30);c2.lineTo(0,-58);c2.lineTo(42,-30);c2.closePath();c2.fill();c2.fillStyle='#7a4a2b';c2.fillRect(-9,-8,18,22)}
+else if(kind==='stall'){c2.fillStyle='#8a5a33';c2.fillRect(-38,-6,76,20);c2.fillStyle='#ff8fb1';c2.beginPath();c2.moveTo(-44,-6);c2.lineTo(0,-40);c2.lineTo(44,-6);c2.closePath();c2.fill();c2.fillStyle='#fff';c2.font='bold 13px system-ui';c2.textAlign='center';c2.fillText('花露',0,-14)}
+else{c2.fillStyle='#5da85f';c2.beginPath();c2.ellipse(0,8,44,14,0,0,7);c2.fill();for(let i=0;i<9;i++){c2.fillStyle=['#ff8fb1','#ffd23f','#fff'][i%3];c2.beginPath();c2.arc(-34+i*8,2-(i%3)*6,5,0,7);c2.fill()}}
+c2.restore()}
 function casualMap(){const nEl=$('#n');if(nEl&&nEl.value.trim())name_=nEl.value.trim();
 const d=document.createElement('div');d.id='casualWin';
 d.style.cssText='position:fixed;inset:0;background:#0b2f28;z-index:97;display:flex;flex-direction:column';
@@ -1135,6 +1161,7 @@ d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:
 '<div style="display:flex;gap:6px;padding:0 10px 8px;flex-wrap:wrap">'+CHIBI.map(([k,label])=>'<button onclick="setChibi(\''+k+'\')" style="padding:7px 12px;font-size:14px;'+(((meta.chibi==='noviceF'?'noviceF':'noviceM'))===k?'background:#ff8fb1;color:#4a1024;font-weight:800':'')+'">'+label+'</button>').join('')+'</div>'+
 '<div style="position:relative;flex:1"><canvas id="casualCv" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas>'+
 '<div id="casualChat" style="position:absolute;z-index:5;left:10px;bottom:10px;width:min(340px,72vw);max-height:38%;min-height:44px;overflow:auto;padding:10px 12px;color:#fff8ec;background:rgba(8,33,27,.72);border-radius:14px;font-size:14px;line-height:1.65"></div></div>'+
+'<div style="display:flex;gap:6px;padding:0 12px 4px;flex-wrap:wrap">'+['😀','😂','❤️','👍','🎉','🌸','😴','🔥'].map(e=>'<button onclick="casualEmote(\''+e+'\')" style="padding:6px 12px;font-size:18px">'+e+'</button>').join('')+'</div>'+
 '<div style="display:flex;gap:8px;padding:12px"><input id="casualMsg" maxlength="60" placeholder="在這裡填入文字" style="flex:1;min-width:0;font-size:20px;padding:18px 20px;border-radius:14px;box-sizing:border-box"></div>';
 document.body.appendChild(d);
 casual={x:0,y:0,players:{},chat:[],keys:{},stick:null,timer:0,raf:0,last:performance.now()};
@@ -1226,13 +1253,13 @@ const now=Date.now();
 for(const[id,v]of Object.entries(casual.players)){if(id===pid||now-(v.t||0)>15000)continue;
 const moved=casual.prev&&casual.prev[id]&&Math.hypot(v.x-casual.prev[id][0],v.y-casual.prev[id][1])>1;
 drawClay(c2,Math.max(64,Math.min(W2-84,W2/2+v.x)),Math.max(96,Math.min(H2-72,H2/2+v.y)),v.name||'小泥人',false,!!v.moving,(v.chibi==='noviceF'?'noviceF':'noviceM'),Object.assign({},v.eq||{},{__dir:v.dir||0}))}
-drawClay(c2,Math.max(64,Math.min(W2-84,W2/2+casual.x)),Math.max(78,Math.min(H2-56,H2/2+casual.y)),meta.casualName||name_||'香香俠',true,casual.moving,(meta.chibi==='noviceF'?'noviceF':'noviceM'),
+drawDecor(c2,W2/2+casual.x-70,H2/2+casual.y+10,meta.decor);drawClay(c2,Math.max(64,Math.min(W2-84,W2/2+casual.x)),Math.max(78,Math.min(H2-56,H2/2+casual.y)),meta.casualName||name_||'香香俠',true,casual.moving,(meta.chibi==='noviceF'?'noviceF':'noviceM'),
 Object.assign(Object.fromEntries(SLOTS.map(([slot])=>{const it=meta.bag.find(b=>b.id===meta.equipped[slot]);return[slot,it?it.rarity:-1]})),{__dir:casual.dir||0}));
 casual.prev={};for(const[id,v]of Object.entries(casual.players))casual.prev[id]=[v.x,v.y]}
 async function casualPoll(){if(!casual||!DB_URL)return;const base=DB_URL.replace(/\/+$/,'');
 fetch(base+'/rooms/__casual/players/'+pid+'.json',{method:'PUT',
 body:JSON.stringify({name:meta.casualName||name_||'香香俠',x:Math.round(casual.x),y:Math.round(casual.y),t:Date.now(),
-chibi:(meta.chibi==='noviceF'?'noviceF':'noviceM'),dir:casual.dir||0,moving:casual.moving?1:0,eq:Object.fromEntries(SLOTS.map(([slot])=>{const it=meta.bag.find(b=>b.id===meta.equipped[slot]);return[slot,it?it.rarity:-1]}))})}).catch(()=>{});
+chibi:(meta.chibi==='noviceF'?'noviceF':'noviceM'),title:meta.titleSel||'',sig:meta.signature||'',decor:meta.decor||'none',dir:casual.dir||0,moving:casual.moving?1:0,eq:Object.fromEntries(SLOTS.map(([slot])=>{const it=meta.bag.find(b=>b.id===meta.equipped[slot]);return[slot,it?it.rarity:-1]}))})}).catch(()=>{});
 try{const r=await fetch(base+'/rooms/__casual.json');const data=r.ok?await r.json():null;
 if(data){casual.players=data.players||{};
 const cutoff=Date.now()-60000;
@@ -1240,6 +1267,7 @@ for(const[k,m]of Object.entries(data.chat||{}))if((m.t||0)<cutoff)fetch(base+'/r
 const msgs=Object.values(data.chat||{}).filter(m=>(m.t||0)>=cutoff).sort((a,b)=>a.t-b.t).slice(-30);
 const el=$('#casualChat');if(el){el.innerHTML=msgs.map(m=>'<div><b style="color:#ffe3a3">'+esc(m.name)+'：</b>'+esc(m.text)+'</div>').join('');
 el.scrollTop=el.scrollHeight}}}catch(e){}}
+function casualEmote(e){const el=$('#casualMsg');if(el){el.value=e;casualSend()}}
 async function casualSend(){const el=$('#casualMsg');const text=el.value.trim();if(!text||!DB_URL)return;el.value='';
 const base=DB_URL.replace(/\/+$/,'');
 const chatEl=$('#casualChat');if(chatEl){chatEl.innerHTML+='<div><b style="color:#ffe3a3">'+esc(meta.casualName||name_||'香香俠')+'：</b>'+esc(text)+'</div>';chatEl.scrollTop=chatEl.scrollHeight}
@@ -1389,7 +1417,7 @@ for(const b of g.eshots){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(g.iframes<=0&&M
 g.eshots=g.eshots.filter(b=>b.life>0);
 g.foes=g.foes.filter(f=>{if(f.hp>0)return true;g.kill++;g.combo++;g.comboT=3;meta.dex[f.e]=1;if(g.combo>meta.stats.combo)meta.stats.combo=g.combo;
 const cmul=1+Math.min(g.combo,100)/50;g.score+=Math.round((f.boss?500:f.mini?150:f.elite?60:10)*cmul*(g.scoreMul||1));
-fx(f.x,f.y,LOOK[f.e][0],f.mini||f.elite?26:9);fx(f.x,f.y,'#ffb7cf',4);
+fx(f.x,f.y,meta.killFx==='flame'?'#ff7a3c':meta.killFx==='star'?'#ffd23f':meta.killFx==='rainbow'?'hsl('+Math.floor(Math.random()*360)+',90%,65%)':LOOK[f.e][0],f.mini||f.elite?26:9,meta.killFx==='star'?'spark':undefined);fx(f.x,f.y,'#ffb7cf',4);
 impactRing(f.x,f.y,f.boss?190:f.mini||f.elite?110:52,LOOK[f.e][0]);
 if(g.splats.length<80)g.splats.push({x:f.x,y:f.y+8,r:f.r*(0.9+R()*.7),c:LOOK[f.e][0],life:4});
 if(f.mini||f.elite)g.hitStop=Math.max(g.hitStop,f.mini?.09:.05);
@@ -1575,13 +1603,14 @@ const cg=x.createLinearGradient(0,0,0,92);cg.addColorStop(0,'rgba(255,210,63,.9)
 x.fillStyle=cg;x.beginPath();x.moveTo(-g.face*6,0);x.quadraticCurveTo(-g.face*52,38,-g.face*40,92);
 x.quadraticCurveTo(-g.face*8,74,g.face*10,88);x.quadraticCurveTo(g.face*8,40,g.face*12,4);x.closePath();x.fill();x.restore()}
 for(const t of g.trail){x.globalAlpha=t.life*1.4;drawGirl(skinImage(im),k,t.x,t.y+48)}x.globalAlpha=1;
+{if(meta.aura!=='none'){const ac=meta.aura==='gold'?'#ffd23f':meta.aura==='rainbow'?'hsl('+Math.floor(g.t*90%360)+',90%,65%)':'#ff9ec4';x.save();x.globalCompositeOperation='lighter';x.strokeStyle=ac;x.lineWidth=4;x.shadowColor=ac;x.shadowBlur=16;x.beginPath();x.ellipse(g.x,g.y+50,52+Math.sin(g.t*4)*5,17+Math.sin(g.t*4)*2,0,0,7);x.stroke();x.restore()}}
 shadow(g.x,g.y+50,40-lift*.7,12,.48);shadow(g.x,g.y+49,24-lift*.5,7,.5);
 {const np=Math.min(8,2+Math.floor(metaTotal()/6)+Math.floor(g.lv/4));for(let i=0;i<np;i++){const a=g.t*2.2+i*6.283/np,px=g.x+Math.cos(a)*46,py=g.y+6+Math.sin(a)*20;x.save();x.translate(px,py);x.rotate(a+1.2);x.globalAlpha=.85;x.fillStyle=g.lv>=8?'#ffe04a':'#ffb7cf';x.beginPath();x.ellipse(0,0,6,3,0,0,7);x.fill();x.restore()}x.globalAlpha=1}x.save();x.translate(g.x,g.y+48-lift);
 const lean=die?Math.sin(die*14)*(1-die)*.25:(Math.max(-.22,Math.min(.22,(g.vx||0)/620))+step*.035*(g.spdR||0))*(g.msls?.45:1)+(g.msls&&g.moving?Math.sin(g.stepPh*.5)*.03*(g.spdR||0):0);
 x.rotate(lean);x.scale(die?1+die*.15:(g.hidden?-g.face2:g.face2)*(g.dash>0&&!g.hidden&&!g.msls?Math.cos(g.t*30):(2-sq)*(1+Math.abs(g.vx||0)/(g.msls?5200:2600))),die?1-die*.2:sq);
 x.globalAlpha=die>.6?Math.max(0,(1-die)*2.5):g.iframes>0?.75:g.hurt>0&&(g.t*16|0)%2?.45:1;
 x.transform(1,0,die?0:(-(g.vx||0)/2400+step*.03*(g.spdR||0))*(g.msls?.4:1),1,0,0);drawGirl(skinImage(im),k,0,0);x.restore();x.globalAlpha=1;
-drawSkinFx()}
+drawSkinFx();if(meta.titleSel){x.save();x.font='bold 14px system-ui';x.textAlign='center';x.lineWidth=4;x.strokeStyle='rgba(60,30,0,.85)';const tt='【'+meta.titleSel+'】';x.strokeText(tt,g.x,g.y-118);x.fillStyle='#ffd23f';x.fillText(tt,g.x,g.y-118);x.restore()}}
 for(const q of g.rings||[]){const pr=1-q.life/.34,rr2=q.r0+(q.r-q.r0)*pr;
 x.save();x.globalCompositeOperation='lighter';x.globalAlpha=(1-pr)*.95;x.strokeStyle=q.c;x.lineWidth=9*(1-pr)+2;x.shadowColor=q.c;x.shadowBlur=18;
 x.beginPath();x.ellipse(q.x,q.y,rr2,rr2*.62,0,0,7);x.stroke();
