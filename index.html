@@ -726,7 +726,7 @@ const hash=await hashPw(salt,pw);
 const wr=await fetch(base+'/accounts/'+accKey(u)+'.json',{method:'PUT',body:JSON.stringify({salt,hash,pid,save:{name:name_||u,meta,updatedAt:Date.now()}})});
 if(!wr.ok){hAlert('註冊寫入失敗：雲端資料庫權限不足，請管理員到 Firebase 主控台開放 accounts 讀寫規則');return}
 accountUser=u;try{localStorage.setItem('haccount',u);document.cookie='haccount='+encodeURIComponent(u)+';max-age=31536000;path=/;SameSite=Lax';meta.account=u;saveMeta(true)}catch(e){}
-hAlert('註冊成功，目前角色資料已綁定帳號');accountUI()}catch(e){hAlert('註冊失敗，請檢查網路後再試')}}
+hAlert('註冊成功，目前角色資料已綁定帳號');entered=true;home()}catch(e){hAlert('註冊失敗，請檢查網路後再試')}}
 async function loginAccount(){const u=$('#accUser').value.trim(),pw=$('#accPw').value;
 if(!u||!pw||!DB_URL){hAlert('請輸入帳號密碼');return}
 const base=DB_URL.replace(/\/+$/,'');
@@ -738,7 +738,7 @@ accountUser=u;try{localStorage.setItem('haccount',u);document.cookie='haccount='
 if(acc.pid){pid=acc.pid;try{localStorage.setItem('hpid',pid)}catch(e){}}
 if(acc.save&&acc.save.meta){meta=Object.assign(meta,acc.save.meta);
 if(acc.save.name)name_=acc.save.name}
-meta.account=u;saveMeta(true);hAlert('登入成功，角色資料已還原');home()}catch(e){hAlert('登入失敗，請檢查網路後再試')}}
+meta.account=u;saveMeta(true);hAlert('登入成功，角色資料已還原');entered=true;home()}catch(e){hAlert('登入失敗，請檢查網路後再試')}}
 function logoutAccount(){accountUser='';try{localStorage.removeItem('haccount');document.cookie='haccount=;max-age=0;path=/;SameSite=Lax'}catch(e){}meta.account='';saveMeta(true);accountUI()}
 function accountUI(){ui('<h1>帳號</h1>'+tabBar('account')+
 (accountUser?'<p class="essence">已登入：'+esc(accountUser)+'</p><p>角色資料會自動同步到帳號，換裝置登入同一帳號即可還原。</p><button onclick="logoutAccount()">登出</button>'
@@ -1059,14 +1059,14 @@ v+=Object.keys(meta.trails||{}).length*30+Object.keys(meta.frames||{}).length*30
 if(meta.char)v+=meta.char.lv*30+Object.values(meta.char.attr).reduce((a,b)=>a+b,0)*25;
 return v}
 let lastPowerSubmit=0;
-function submitPower(){if(!name_)return;const v=powerValue();
+function submitPower(){if(!name_||!accountUser)return;const v=powerValue();
 if(db){if(Date.now()-lastPowerSubmit<3000)return;lastPowerSubmit=Date.now();
-const best=board.find(b=>b.id===pid);if(!best||v>best.power)db.doc('powers/'+pid).set({name:name_,power:v}).catch(()=>{})}
+const best=board.find(b=>b.id===pid);if(!best||v>best.power)db.doc('powers/'+pid).set({name:name_,power:v,account:accountUser||'',ts:Date.now()}).catch(()=>{})}
 else{board=[...board.filter(b=>b.name!==name_),{name:name_,power:v}].sort((a,b)=>b.power-a.power).slice(0,10);
 try{localStorage.setItem('hpower',JSON.stringify(board))}catch(e){}}}
-const rank=()=>'<h3>戰力值排行榜</h3>'+(board.length?'<ol id="rk">'+board.map(b=>`<li>${esc(b.name)}　戰力 ${b.power|0}</li>`).join('')+'</ol>':'<p id="rk">還沒有紀錄，來搶第一名。</p>');
+const rank=()=>'<h3>戰力值排行榜（僅帳號登錄，每 12 小時刷新）</h3>'+(board.length?'<ol id="rk">'+board.map(b=>`<li>${esc(b.name)}　戰力 ${b.power|0}</li>`).join('')+'</ol>':'<p id="rk">還沒有紀錄，來搶第一名。</p>');
 try{name_=localStorage.getItem('hname')||''}catch(e){}
-const NOTICE={version:'v3.0.7',date:'2026-12-18',items:['所有怪物基礎強度調高：血量、數量、生成速度提升','休閒地圖聊天僅保存 1 分鐘，超過自動刪除','遊戲搬到 Muse 空間，訊息改為遊戲內彈窗顯示','升級時顯示 LV UP! 金字特效','Skin 小物件移到頭側，不再擋到名稱','修復休閒地圖改名打字時小人跟著移動、空白鍵打不進去','名稱名牌上移，不再被帽子擋到','修復 MSLS 無法套用 Skin，深綠禮服可換色','休閒地圖顯示持有武器與全身裝備效果，武器依稀有度發光','休閒地圖可即時修改顯示名稱，僅在休閒地圖顯示']};
+const NOTICE={version:'v3.1.0',date:'2026-12-18',items:['進入主畫面前先顯示登入畫面：訪客模式／已有帳號／註冊帳號；戰力榜僅帳號登錄，每 12 小時刷新','所有怪物基礎強度調高：血量、數量、生成速度提升','休閒地圖聊天僅保存 1 分鐘，超過自動刪除','遊戲搬到 Muse 空間，訊息改為遊戲內彈窗顯示','升級時顯示 LV UP! 金字特效','Skin 小物件移到頭側，不再擋到名稱','修復休閒地圖改名打字時小人跟著移動、空白鍵打不進去','名稱名牌上移，不再被帽子擋到','修復 MSLS 無法套用 Skin，深綠禮服可換色','休閒地圖顯示持有武器與全身裝備效果，武器依稀有度發光']};
 let noticeShown=false;
 function showNotice(){if(noticeShown||!restoreDone)return;noticeShown=true;try{
 let hide='';try{hide=localStorage.getItem('hnotice')||''}catch(e){}
@@ -1086,7 +1086,16 @@ d.querySelector('#noticeClose').onclick=()=>{if(d.querySelector('#noticeHide').c
 try{localStorage.setItem('hnotice',todayStr())}catch(e){}
 try{document.cookie='hnotice='+todayStr()+';max-age=86400;path=/;SameSite=Lax'}catch(e){}
 meta.noticeHide=todayStr();saveMeta(true)}d.remove()}}catch(e){}}
-function home(end){ui(`<h1>花露大掃蕩</h1>${tabBar('home')}<p class="essence">${icon('essence')}金幣：${meta.essence}　主等級 Lv.${meta.char.lv}　戰力值：${powerValue()}</p>${end||'<p>拖曳畫面或用 WASD／方向鍵移動，香氣會自動攻擊。場景每分鐘輪換、怪物越來越強，每 3 分鐘魔王來襲；按空白鍵或右下按鈕可衝刺閃避，撐得越久越厲害。</p>'}<input id="n" maxlength="10" placeholder="你的暱稱" value="${esc(name_)}">${diffBtns()}<button onclick="set('hell',cfg.hell?0:1);home()">${cfg.hell?'地獄模式（分數與金幣雙倍）':'普通模式'}</button><button class="startBtn" onclick="begin()">${end?'再玩一次':'開始冒險'}</button>
+let entered=false;
+function loginGate(){ui('<h1>花露大掃蕩</h1><p>明星花露水主題割草冒險</p>'+
+(accountUser?'<p class="essence">已登入帳號：'+esc(accountUser)+'</p><button class="startBtn" onclick="entered=true;home()">進入遊戲</button><button onclick="logoutAccount();loginGate()">登出</button>'
+:'<button class="startBtn" onclick="entered=true;home()">訪客模式</button>'+
+'<h3>已有帳號</h3><input id="accUser" maxlength="24" placeholder="帳號" autocomplete="username">'+
+'<input id="accPw" type="password" maxlength="32" placeholder="密碼" autocomplete="current-password">'+
+'<button onclick="loginAccount()">登入帳號</button>'+
+'<h3>註冊帳號</h3><p>註冊後角色資料綁定帳號，換裝置登入即可還原，並可登錄戰力榜。</p>'+
+'<button onclick="registerAccount()">註冊帳號</button>'))}
+function home(end){if(!entered&&!end){loginGate();return}ui(`<h1>花露大掃蕩</h1>${tabBar('home')}<p class="essence">${icon('essence')}金幣：${meta.essence}　主等級 Lv.${meta.char.lv}　戰力值：${powerValue()}</p>${end||'<p>拖曳畫面或用 WASD／方向鍵移動，香氣會自動攻擊。場景每分鐘輪換、怪物越來越強，每 3 分鐘魔王來襲；按空白鍵或右下按鈕可衝刺閃避，撐得越久越厲害。</p>'}<input id="n" maxlength="10" placeholder="你的暱稱" value="${esc(name_)}">${diffBtns()}<button onclick="set('hell',cfg.hell?0:1);home()">${cfg.hell?'地獄模式（分數與金幣雙倍）':'普通模式'}</button><button class="startBtn" onclick="begin()">${end?'再玩一次':'開始冒險'}</button>
 <button onclick="casualMap()">休閒地圖（小泥人聊天）</button><button onclick="dexUI()">怪物圖鑑（${Object.keys(meta.dex).length} / 13）</button>
 <h3>每日任務</h3>${dailyQuests().quests.map((q,i)=>`<button ${q.prog>=q.target&&!q.claimed?'':'disabled'} onclick="claimDaily(${i})">${q.label} ${Math.min(q.prog,q.target)} / ${q.target}${q.claimed?'（已領取）':q.prog>=q.target?'（領取金幣 +40）':''}</button>`).join('')}
 <h3>成就 ${Object.keys(meta.ach).length} / ${ACH.length}</h3><p>${ACH.map(a=>meta.ach[a[0]]?'★ '+a[1]:'☆ '+a[2]).join('<br>')}</p><div id="lb">${rank()}</div>`);showNotice()}
@@ -1620,5 +1629,5 @@ try{board=JSON.parse(localStorage.getItem('hpower'))||[]}catch(e){}
 $('#mb').onclick=menu;$('#db').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dashTry()});addEventListener('keydown',e=>{if(e.key==='Escape'&&run&&!(g.dying>0))menu()});document.addEventListener?.('visibilitychange',()=>{if(document.hidden&&run&&!(g.dying>0))menu()});
 home();setTimeout(()=>{if(!restoreDone){restoreDone=true;if(!run)showNotice()}},3000);
 (async()=>{try{db=await window.claude?.use?.('db')}catch(e){}if(!db&&DB_URL){db=rest(DB_URL);board=[];try{pid=localStorage.getItem('hpid')||(document.cookie.match(/(?:^|; )hpid=([^;]+)/)||[])[1]||pid;
-localStorage.setItem('hpid',pid)}catch(e){}}if(!db)return;restoreSave();db.collection('powers').onSnapshot(s=>{const all=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.power-a.power);board=all.slice(0,10);const e=$('#lb');if(e)e.innerHTML=rank()})})();
+localStorage.setItem('hpid',pid)}catch(e){}}if(!db)return;restoreSave();db.collection('powers').onSnapshot(s=>{const periodStart=Math.floor(Date.now()/(12*3600*1000))*12*3600*1000;const all=s.docs.map(d=>({id:d.id,...d.data()})).filter(b=>b.account&&(b.ts||0)>=periodStart).sort((a,b)=>b.power-a.power);board=all.slice(0,10);const e=$('#lb');if(e)e.innerHTML=rank()})})();
 </script></body></html>
