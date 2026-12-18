@@ -151,7 +151,7 @@ magic:[['bolt','天雷擊','天雷劈中隨機敵人'],['fireball','香氛火球
 ranged:[['dart','追蹤飛鏢','飛鏢自動追蹤敵人'],['spread','散射飛瓶','扇形散射多支飛瓶']],
 area:[['poison','毒霧領域','腳下毒霧持續傷害'],['quake','地震波','衝擊波震傷周圍敵人']],
 trap:[['trap','捕獸夾','放置捕獸夾傷害並緩速'],['mine','爆裂地雷','放置地雷，敵人靠近爆炸']]};
-function dmg(f,amt,c){if(f.hp<=0)return;
+function dmg(f,amt,c){sfx(amt>=30?'crit':'hit');if(f.hp<=0)return;
 if(guestMode()&&f.id){const crit2=R()<.15+(g.luk||0)*.01+(g.critBonus||0)/100;let a2=amt*(crit2?2:1)*(g.dmgMul||1);
 f.flash=.13;f.hp=Math.max(1,f.hp-a2);
 if(g.texts.length<70)g.texts.push({x:f.x+(R()-.5)*22,y:f.y-f.r-6,v:Math.max(1,Math.round(a2)),life:.75,crit:crit2});
@@ -631,8 +631,8 @@ x.save();x.globalCompositeOperation='lighter';const lt=x.createRadialGradient(W/
 let cfg={sfx:60,bgm:35,low:0,shake:1,map:1},ac,note=0,lastSfx={};try{Object.assign(cfg,JSON.parse(localStorage.getItem('hcfg')))}catch(e){}
 function audio(){try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
 function tone(f,d,type,v,slide=1){if(!ac||v<=0)return;const o=ac.createOscillator(),a=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*slide,t+d);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a).connect(ac.destination);o.start(t);o.stop(t+d)}
-function sfx(k){const n=Date.now();if(n-(lastSfx[k]||0)<70)return;lastSfx[k]=n;const[f,d,type,sl]={boom:[180,.25,'sawtooth',.3],gem:[880,.08,'sine',1.6],item:[520,.3,'triangle',2],level:[440,.5,'square',2],die:[330,1.2,'triangle',.25],hit:[140,.18,'square',.6]}[k];tone(f,d,type,cfg.sfx/500,sl)}
-setInterval(()=>{if(!run||document.hidden)return;const boss=g&&g.boss;const seq=boss?[220,220,261,220,196,220,293,261]:[523,587,659,784,880,784,659,587];tone(seq[note++%8]/(boss?1:(note%16<8?1:2)),boss?.22:.3,boss?'sawtooth':'triangle',cfg.bgm/(boss?1100:900))},280);
+function sfx(k){const n=Date.now();if(n-(lastSfx[k]||0)<70)return;lastSfx[k]=n;const[f,d,type,sl]={boom:[120,.4,'sawtooth',.22],gem:[880,.08,'sine',1.6],item:[520,.3,'triangle',2],level:[440,.5,'square',2],die:[330,1.2,'triangle',.25],hit:[90,.12,'square',.45],crit:[1400,.16,'square',.35],boss:[65,.9,'sawtooth',.5],kill:[220,.14,'triangle',.4]}[k];tone(f,d,type,cfg.sfx/500,sl)}
+function bgmTick(){const boss=run&&g&&g.boss;if(run&&!document.hidden){const seq=boss?[110,110,130,110,98,110,146,123,110,110,164,146,130,123,98,82]:[523,587,659,784,880,784,659,587];tone(seq[note++%seq.length]/(boss?1:(note%16<8?1:2)),boss?.34:.3,boss?'sawtooth':'triangle',cfg.bgm/(boss?650:900));if(boss&&note%4===0)tone(55,.3,'square',cfg.bgm/700,.8)}setTimeout(bgmTick,boss?190:280)}setTimeout(bgmTick,280);
 function set(k,v){cfg[k]=+v;try{localStorage.setItem('hcfg',JSON.stringify(cfg))}catch(e){}}
 const slider=(k,t)=>`<label>${t}<input type="range" min="0" max="100" value="${cfg[k]}" oninput="set('${k}',this.value)"></label>`;
 const toggle=(k,t,on,off)=>`<button onclick="set('${k}',${cfg[k]?0:1});menu()">${t}：${cfg[k]?on:off}</button>`;
@@ -1226,7 +1226,7 @@ else{board=[...board.filter(b=>b.name!==name_),{name:name_,power:v}].sort((a,b)=
 try{localStorage.setItem('hpower',JSON.stringify(board))}catch(e){}}}
 const rank=()=>'<h3>戰力值排行榜（僅帳號登錄，每 12 小時刷新）</h3>'+(board.length?'<ol id="rk">'+board.map(b=>`<li>${esc(b.name)}　戰力 ${b.power|0}</li>`).join('')+'</ol>':'<p id="rk">還沒有紀錄，來搶第一名。</p>');
 try{name_=localStorage.getItem('hname')||''}catch(e){}
-const NOTICE={version:'v4.2.4',date:'2026-12-18',items:['戰鬥UI再縮小、怪物更小、小地圖更清晰、掉落道具輪廓線','主畫面不顯示成就列表','修正改名卡價格標示為 60000','寵物在商城與地圖完整呈現（描邊不被背景吃掉）','部分怪物指向型攻擊/衝鋒、稱號選項顯示完成條件','寵物功能實裝強化、商城寵物美術圖、成就附完成條件','10分鐘BOSS登場清場、BOSS特殊強力技能、擊敗即關卡結算','技能特效範圍與呈現加強，遠處也有效果','商城道具價格提高1萬、裝備描線依稀有度顏色、金幣掉落率降低20%','稱號附加能力，選擇鍵下方顯示簡易描述']};
+const NOTICE={version:'v4.2.5',date:'2026-12-18',items:['加入打擊感音效與魔王出現專屬音樂','戰鬥UI再縮小、怪物更小、小地圖更清晰、掉落道具輪廓線','主畫面不顯示成就列表','修正改名卡價格標示為 60000','寵物在商城與地圖完整呈現（描邊不被背景吃掉）','部分怪物指向型攻擊/衝鋒、稱號選項顯示完成條件','寵物功能實裝強化、商城寵物美術圖、成就附完成條件','10分鐘BOSS登場清場、BOSS特殊強力技能、擊敗即關卡結算','技能特效範圍與呈現加強，遠處也有效果','商城道具價格提高1萬、裝備描線依稀有度顏色、金幣掉落率降低20%']};
 let noticeShown=false;
 function showNotice(){if(noticeShown||!restoreDone)return;noticeShown=true;try{
 let hide='';try{hide=localStorage.getItem('hnotice')||''}catch(e){}
@@ -1395,7 +1395,7 @@ if(!g.bossAlive&&g.stageT>=(g.nextTide||60)){g.nextTide=(g.nextTide||60)+60;g.no
 if(g.stageT>=(g.nextElite||180)){g.nextElite=(g.nextElite||180)+180;add();const ef=g.foes[g.foes.length-1];
 if(ef){ef.elite=1;ef.king=1;ef.affix=['加速','護盾','分裂'][R()*3|0];ef.hp=ef.max=ef.hp*26;ef.r*=1.9;ef.name='菁英王・'+STAGE[Math.max(0,g.stage)][0];g.note=ef.name+'出沒！';g.noteT=2.5}}
 if(g.stageT>=(g.nextMiniT||300)){g.nextMiniT=(g.nextMiniT||300)+300;add(false,MINI[g.miniN++%MINI.length])}
-if(g.stageT>=(g.nextBossT||600)&&!g.bossAlive){g.bossAlive=1;g.foes=[];add(true);if(g.boss){g.boss.skillT=4;g.boss.skillN=g.bossN%4}g.bossIntro=2.4;g.bossName=g.boss?g.boss.name:'';g.bossN++;g.msg=0;boom(g.x,g.y,260,'#ff2a4d',10);sfx('boom')}
+if(g.stageT>=(g.nextBossT||600)&&!g.bossAlive){g.bossAlive=1;g.foes=[];add(true);if(g.boss){g.boss.skillT=4;g.boss.skillN=g.bossN%4}g.bossIntro=2.4;sfx('boss');setTimeout(()=>sfx('boss'),450);g.bossName=g.boss?g.boss.name:'';g.bossN++;g.msg=0;boom(g.x,g.y,260,'#ff2a4d',10);sfx('boom')}
 g.spawn-=dt;if(!g.bossAlive&&g.spawn<0&&g.foes.length<230*Math.max(1,mul('num')*.7)){g.spawn=Math.max(.04,(.30-g.t/650)/(g.diffSpawn||1)/(g.dungeon===2?1.5:1)/(g.raid?1.45:1))/mul('num');add()}
 g.cd-=dt;const rad=(55+g.ring*18+(g.intBonus||0))*(g.evo.ring?1.6:1);
 if(g.cd<0){g.cd=Math.max(.35,.9-g.rate*.1);g.puff=.3;impactRing(g.x,g.y,rad,'#ff9fbd');
