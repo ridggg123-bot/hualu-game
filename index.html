@@ -1087,7 +1087,7 @@ else{board=[...board.filter(b=>b.name!==name_),{name:name_,power:v}].sort((a,b)=
 try{localStorage.setItem('hpower',JSON.stringify(board))}catch(e){}}}
 const rank=()=>'<h3>戰力值排行榜（僅帳號登錄，每 12 小時刷新）</h3>'+(board.length?'<ol id="rk">'+board.map(b=>`<li>${esc(b.name)}　戰力 ${b.power|0}</li>`).join('')+'</ol>':'<p id="rk">還沒有紀錄，來搶第一名。</p>');
 try{name_=localStorage.getItem('hname')||''}catch(e){}
-const NOTICE={version:'v3.2.0',date:'2026-12-18',items:['個人風格化：稱號、頭像框、個人主頁、自訂簽名、擊殺特效、出生光環、表情貼圖、休閒地圖家園裝飾','進入主畫面前先顯示登入畫面：訪客模式／已有帳號／註冊帳號；戰力榜僅帳號登錄，每 12 小時刷新','所有怪物基礎強度調高：血量、數量、生成速度提升','休閒地圖聊天僅保存 1 分鐘，超過自動刪除','遊戲搬到 Muse 空間，訊息改為遊戲內彈窗顯示','升級時顯示 LV UP! 金字特效','Skin 小物件移到頭側，不再擋到名稱','修復休閒地圖改名打字時小人跟著移動、空白鍵打不進去','名稱名牌上移，不再被帽子擋到','修復 MSLS 無法套用 Skin，深綠禮服可換色']};
+const NOTICE={version:'v3.2.1',date:'2026-12-18',items:['休閒地圖紙娃娃完美套用：裝備圖層依四方向與走路步伐貼合身體，武器握手擺動、鞋子交替、帽子貼頭、背向顯示背甲','個人風格化：稱號、頭像框、個人主頁、自訂簽名、擊殺特效、出生光環、表情貼圖、休閒地圖家園裝飾','進入主畫面前先顯示登入畫面：訪客模式／已有帳號／註冊帳號；戰力榜僅帳號登錄，每 12 小時刷新','所有怪物基礎強度調高：血量、數量、生成速度提升','休閒地圖聊天僅保存 1 分鐘，超過自動刪除','遊戲搬到 Muse 空間，訊息改為遊戲內彈窗顯示','升級時顯示 LV UP! 金字特效','Skin 小物件移到頭側，不再擋到名稱','修復休閒地圖改名打字時小人跟著移動、空白鍵打不進去','名稱名牌上移，不再被帽子擋到']};
 let noticeShown=false;
 function showNotice(){if(noticeShown||!restoreDone)return;noticeShown=true;try{
 let hide='';try{hide=localStorage.getItem('hnotice')||''}catch(e){}
@@ -1215,30 +1215,54 @@ dd[i]=(rr+mm)*255;dd[i+1]=(gg+mm)*255;dd[i+2]=(bb+mm)*255}}
 cx2.putImageData(idata,0,0);chibiCache[key]=cc}catch(e){}}
 if(chibiCache[key])drawImg=chibiCache[key]}
 c2.drawImage(drawImg,-w/2,-64,w,h)}
-if(eqMap.armor>=0){c2.save();c2.fillStyle=rc(eqMap.armor);c2.globalAlpha=.88;
-c2.beginPath();c2.ellipse(0,16,25,27,0,0,7);c2.fill();
-c2.fillStyle='rgba(255,255,255,.5)';c2.beginPath();c2.ellipse(-8,4,8,15,-.4,0,7);c2.fill();
-c2.strokeStyle='rgba(0,0,0,.28)';c2.lineWidth=2;
-c2.beginPath();c2.moveTo(-23,24);c2.lineTo(23,24);c2.stroke();
-c2.beginPath();c2.moveTo(0,-8);c2.lineTo(0,40);c2.stroke();c2.restore()}
-if(eqMap.weapon>=0){c2.save();c2.translate(42,14);c2.rotate(-.55);
-c2.shadowColor=rc(eqMap.weapon);c2.shadowBlur=eqMap.weapon>=2?14:6;c2.strokeStyle=rc(eqMap.weapon);c2.lineWidth=5.2;c2.lineCap='round';
-c2.beginPath();c2.moveTo(0,0);c2.lineTo(5,-58);c2.stroke();
-c2.strokeStyle='#fff';c2.lineWidth=1.7;c2.beginPath();c2.moveTo(1,-5);c2.lineTo(5,-54);c2.stroke();
-c2.strokeStyle='#8a5a2a';c2.lineWidth=3.6;c2.beginPath();c2.moveTo(-10,-2);c2.lineTo(12,-2);c2.stroke();
-c2.fillStyle='#8a5a2a';c2.fillRect(-2,0,4,13);c2.restore()}
-if(eqMap.amulet>=0){c2.strokeStyle='#c8a02a';c2.lineWidth=2;
-c2.beginPath();c2.arc(0,-22,15,.35,Math.PI-.35);c2.stroke();
-c2.fillStyle=rc(eqMap.amulet);c2.beginPath();c2.arc(0,-6,7,0,7);c2.fill();
-c2.fillStyle='#fff';c2.beginPath();c2.arc(-2,-8,2.2,0,7);c2.fill()}
-if(eqMap.hat>=0){c2.save();c2.translate(0,-62);c2.fillStyle=rc(eqMap.hat);
-c2.beginPath();c2.ellipse(0,0,30,11,0,Math.PI,0);c2.fill();
-for(let i=0;i<7;i++){const a=Math.PI*(i/6);c2.fillStyle=i%2?'#fff':rc(eqMap.hat);
-c2.beginPath();c2.arc(Math.cos(a)*26,-Math.sin(a)*9,6,0,7);c2.fill()}
-c2.fillStyle='#ffe27a';c2.beginPath();c2.arc(0,-13,5.4,0,7);c2.fill();c2.restore()}
+const dir2=eqR&&eqR.__dir!==undefined?eqR.__dir:0;
+const side=dir2===1?-1:1, back=dir2===3, prof=dir2===1||dir2===2;
+const swing=walk?Math.sin(t*7*1.57)*.35:Math.sin(t*2+x)*.05;
+const stepPh=walk?Math.sin(t*11):0;
+// 防具：貼合軀幹的胸甲（依方向調整寬度，背向顯示背甲）
+if(eqMap.armor>=0){c2.save();const aw=prof?17:26;
+const ag=c2.createLinearGradient(-aw,0,aw,0);ag.addColorStop(0,rc(eqMap.armor));ag.addColorStop(.5,'#ffffff88');ag.addColorStop(.55,rc(eqMap.armor));ag.addColorStop(1,rc(eqMap.armor));
+c2.fillStyle=ag;c2.globalAlpha=.92;c2.beginPath();
+c2.moveTo(-aw,-14);c2.quadraticCurveTo(0,-20,aw,-14);c2.quadraticCurveTo(aw+2,10,aw-5,34);
+c2.quadraticCurveTo(0,42,-aw+5,34);c2.quadraticCurveTo(-aw-2,10,-aw,-14);c2.closePath();c2.fill();
+c2.globalAlpha=1;c2.strokeStyle='rgba(0,0,0,.35)';c2.lineWidth=2;c2.stroke();
+c2.strokeStyle='rgba(255,255,255,.65)';c2.lineWidth=2.4;c2.beginPath();c2.moveTo(-aw+5,-6);c2.quadraticCurveTo(0,0,aw-5,-6);c2.stroke();
+c2.beginPath();c2.moveTo(-aw+6,16);c2.quadraticCurveTo(0,22,aw-6,16);c2.stroke();
+if(!back){c2.fillStyle='#ffe27a';c2.beginPath();c2.arc(0,4,5,0,7);c2.fill()}
+c2.fillStyle='#8a5a2a';c2.fillRect(-aw+3,32,(aw-3)*2,7);c2.restore()}
+// 鞋子：跟著步伐交替
 if(eqMap.shoes>=0){c2.fillStyle=rc(eqMap.shoes);
-c2.beginPath();c2.ellipse(-13,63,12,5,0,0,7);c2.fill();
-c2.beginPath();c2.ellipse(13,63,12,5,0,0,7);c2.fill()}
+const sy1=63+(walk?Math.max(0,stepPh)*6:0),sy2=63+(walk?Math.max(0,-stepPh)*6:0);
+if(prof){c2.beginPath();c2.ellipse(side*8,sy1,13,5.5,0,0,7);c2.fill();
+c2.beginPath();c2.ellipse(-side*10,sy2,12,5,0,0,7);c2.fill()}
+else{c2.beginPath();c2.ellipse(-13,sy1,12,5.5,0,0,7);c2.fill();
+c2.beginPath();c2.ellipse(13,sy2,12,5.5,0,0,7);c2.fill()}}
+// 武器：握在手上，依方向換邊、走路擺動，背向在身後
+if(eqMap.weapon>=0){c2.save();
+const hx=prof?side*30:38, hy=16+(walk?Math.sin(t*11)*4:0);
+c2.translate(hx,hy);c2.rotate(side*(-.5+swing));
+c2.shadowColor=rc(eqMap.weapon);c2.shadowBlur=eqMap.weapon>=2?16:7;
+const bg2=c2.createLinearGradient(0,0,0,-62);bg2.addColorStop(0,rc(eqMap.weapon));bg2.addColorStop(1,'#ffffff');
+c2.fillStyle=bg2;c2.beginPath();c2.moveTo(-3.4,0);c2.lineTo(-1.6,-56);c2.lineTo(2.2,-64);c2.lineTo(3.6,-54);c2.lineTo(3.4,0);c2.closePath();c2.fill();
+c2.strokeStyle='rgba(0,0,0,.3)';c2.lineWidth=1.4;c2.stroke();
+c2.shadowBlur=0;c2.strokeStyle='#c8a02a';c2.lineWidth=4.4;c2.lineCap='round';
+c2.beginPath();c2.moveTo(-11,2);c2.lineTo(11,2);c2.stroke();
+c2.fillStyle='#6b3f1d';c2.fillRect(-2.4,3,4.8,13);
+c2.fillStyle=rc(eqMap.weapon);c2.beginPath();c2.arc(0,19,4,0,7);c2.fill();c2.restore()}
+// 飾品：正面才看得到項鍊
+if(eqMap.amulet>=0&&!back){c2.strokeStyle='#c8a02a';c2.lineWidth=2;
+c2.beginPath();c2.arc(prof?side*4:0,-24,14,.4,Math.PI-.4);c2.stroke();
+c2.save();c2.shadowColor=rc(eqMap.amulet);c2.shadowBlur=8;
+c2.fillStyle=rc(eqMap.amulet);c2.beginPath();c2.arc(prof?side*4:0,-8,6.6,0,7);c2.fill();c2.restore();
+c2.fillStyle='#fff';c2.beginPath();c2.arc((prof?side*4:0)-2,-10,2.1,0,7);c2.fill()}
+// 帽子：貼合頭頂，側面偏移、背向顯示帽背
+if(eqMap.hat>=0){c2.save();c2.translate(prof?side*3:0,-60);
+c2.fillStyle=rc(eqMap.hat);c2.beginPath();c2.ellipse(0,2,prof?24:31,10,0,0,7);c2.fill();
+c2.beginPath();c2.ellipse(0,-2,prof?17:22,15,0,Math.PI,0);c2.fill();
+c2.strokeStyle='rgba(0,0,0,.3)';c2.lineWidth=1.8;c2.beginPath();c2.ellipse(0,2,prof?24:31,10,0,0,Math.PI);c2.stroke();
+for(let i=0;i<7;i++){const a=Math.PI*(i/6);c2.fillStyle=i%2?'#fff':rc(eqMap.hat);
+c2.beginPath();c2.arc(Math.cos(a)*(prof?20:27),-Math.sin(a)*8+1,5.6,0,7);c2.fill()}
+c2.fillStyle='#ffe27a';c2.beginPath();c2.arc(0,-16,5.2,0,7);c2.fill();c2.restore()}
 c2.font='bold 14px system-ui';const nw=c2.measureText(name).width+18;
 c2.fillStyle=self?'rgba(255,210,63,.92)':'rgba(11,47,40,.78)';
 c2.beginPath();c2.roundRect(-nw/2,-108,nw,22,11);c2.fill();
