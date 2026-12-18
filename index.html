@@ -598,7 +598,7 @@ key=(f.king?'king8_':'mini8_')+st+'_'+map[sector]}
 if(sheet&&!f.king&&!f.mini){const ang=Math.atan2(g.y-f.y,g.x-f.x);const sector=Math.round(((ang-Math.PI/2)/(Math.PI/4))+8)%8;const map=[0,7,6,5,4,3,2,1];img=sheet[map[sector]];key='boss8_'+(bk||MSPRITE[f.e])+map[sector]}}
 if(!img||!img.complete||!img.width){monsterVec(f,px,py);return}
 const t=g.t*14+f.max+f.v,age=Math.min(1,(f.age||0)*2.6),ease=1-Math.pow(1-age,3);
-const pop=(1+(f.flash||0)*1.1)*(.4+.6*ease),w=f.r*4.7*pop,h=w*img.height/img.width;
+const pop=(1+(f.flash||0)*1.1)*(.4+.6*ease),w=f.r*3.7*pop,h=w*img.height/img.width;
 x.save();x.translate(px,py-h*.06);x.globalAlpha*=.35+.65*ease;
 x.rotate(Math.sin(t*.55)*.04);x.scale((key.startsWith('boss8_')||key.startsWith('king8_')||key.startsWith('mini8_'))?1:(g.x<f.x?1:-1),1+Math.sin(t*.8)*.03);
 const dark=whiteSprite(img,key+'_dark'),ow=f.boss?3.2:f.mini||f.elite?2.6:2;
@@ -612,16 +612,16 @@ const cy=py-h*.62,cw=f.boss?44:f.mini?34:26;
 x.save();x.translate(px,cy);x.fillStyle=lg(-cw/2,-cw*.4,cw,cw*.55,'#ffe98a','#d99a12');x.strokeStyle='#8a5f0e';x.lineWidth=2;
 x.beginPath();x.moveTo(-cw/2,0);x.lineTo(-cw/2,-cw*.42);x.lineTo(-cw/6,-cw*.14);x.lineTo(0,-cw*.52);x.lineTo(cw/6,-cw*.14);x.lineTo(cw/2,-cw*.42);x.lineTo(cw/2,0);x.closePath();x.fill();x.stroke();
 x.fillStyle='#c8102e';x.beginPath();x.arc(0,-cw*.13,cw*.09,0,7);x.fill();x.restore()}}
-function minimap(){const S=Math.min(130,W*.32),a=W-S-10,b=H-S-10,k=S/2400;x.fillStyle='#0b2f28cc';x.strokeStyle='#ffe3a3';x.lineWidth=2;x.beginPath();x.roundRect(a,b,S,S,12);x.fill();x.stroke();
+function minimap(){const S=Math.min(130,W*.32),a=W-S-10,b=H-S-10,k=S/2400;x.fillStyle='rgba(4,26,22,.94)';x.strokeStyle='#ffd23f';x.lineWidth=3.5;x.beginPath();x.roundRect(a,b,S,S,12);x.fill();x.stroke();
 const at=(o)=>[a+S/2+Math.max(-S/2+9,Math.min(S/2-9,(o.x-g.x)*k)),b+S/2+Math.max(-S/2+9,Math.min(S/2-9,(o.y-g.y)*k))];
 for(const pr of props(g.x,g.y,1250)){if(g.broken[pr.id])continue;const[c,d]=at(pr);x.fillStyle='rgba(255,227,163,.28)';x.fillRect(c-1.6,d-1.6,3.2,3.2)}
 for(const f of g.foes){const[c,d]=at(f);
-if(f.boss||f.mini){x.fillStyle='#ff3b3b';x.beginPath();x.arc(c,d,f.boss?4.6:3.6,0,7);x.fill();
+if(f.boss||f.mini){x.fillStyle='#ff3b3b';x.beginPath();x.arc(c,d,f.boss?6:4.6,0,7);x.fill();
 x.strokeStyle='#ffd23f';x.lineWidth=1.2;x.beginPath();x.arc(c,d,(f.boss?4.6:3.6)+1.8,0,7);x.stroke()}
 else{x.fillStyle=f.elite?'#ffd23f':LOOK[f.e][0];x.globalAlpha=f.elite?1:.75;
-x.beginPath();x.arc(c,d,f.elite?3:2.2,0,7);x.fill();x.globalAlpha=1}}
+x.beginPath();x.arc(c,d,f.elite?4:3,0,7);x.fill();x.globalAlpha=1}}
 for(const q of g.items){const[c,d]=at(q);if(q.e==='eq'){x.save();x.globalAlpha=.9;const gs=14;x.drawImage(glowSprite('#ffd23f'),c-gs/2,d-gs/2,gs,gs);x.restore();x.fillStyle='#ffd23f';x.save();x.translate(c,d);x.rotate(.785);x.fillRect(-3,-3,6,6);x.restore()}else drawItem(q.e,c,d,.36)}
-x.fillStyle='#ff8fb1';x.strokeStyle='#fff';x.lineWidth=1.2;x.beginPath();x.arc(a+S/2,b+S/2,2.7,0,7);x.fill();x.stroke()}
+x.fillStyle='#ff8fb1';x.strokeStyle='#fff';x.lineWidth=1.2;x.beginPath();x.arc(a+S/2,b+S/2,4,0,7);x.fill();x.stroke()}
 function boom(a,b,r,c,shake=0){sfx('boom');(g.booms??=[]).push({x:a,y:b,r,c,life:.45});if(g.booms.length>40)g.booms.shift();g.shake=Math.max(g.shake||0,shake)}
 function halo(a,b,r,c,al=.6){if(cfg.low)return;x.save();x.globalCompositeOperation='lighter';x.globalAlpha=al;const gr=x.createRadialGradient(a,b,0,a,b,r);gr.addColorStop(0,c);gr.addColorStop(1,'#0000');x.fillStyle=gr;x.beginPath();x.arc(a,b,r,0,7);x.fill();x.restore()}
 function ringFx(a,b,r,c,rot,w=1){if(cfg.low)return;x.save();x.translate(a,b);x.scale(1,.42);x.rotate(rot);x.strokeStyle=c;x.lineWidth=3*w;x.setLineDash([14,9]);x.beginPath();x.arc(0,0,r,0,7);x.stroke();x.setLineDash([]);x.lineWidth=1.5*w;x.beginPath();x.arc(0,0,r*.75,0,7);x.stroke();x.restore()}
@@ -1226,7 +1226,7 @@ else{board=[...board.filter(b=>b.name!==name_),{name:name_,power:v}].sort((a,b)=
 try{localStorage.setItem('hpower',JSON.stringify(board))}catch(e){}}}
 const rank=()=>'<h3>戰力值排行榜（僅帳號登錄，每 12 小時刷新）</h3>'+(board.length?'<ol id="rk">'+board.map(b=>`<li>${esc(b.name)}　戰力 ${b.power|0}</li>`).join('')+'</ol>':'<p id="rk">還沒有紀錄，來搶第一名。</p>');
 try{name_=localStorage.getItem('hname')||''}catch(e){}
-const NOTICE={version:'v4.2.3',date:'2026-12-18',items:['主畫面不顯示成就列表','修正改名卡價格標示為 60000','寵物在商城與地圖完整呈現（描邊不被背景吃掉）','部分怪物指向型攻擊/衝鋒、稱號選項顯示完成條件','寵物功能實裝強化、商城寵物美術圖、成就附完成條件','10分鐘BOSS登場清場、BOSS特殊強力技能、擊敗即關卡結算','技能特效範圍與呈現加強，遠處也有效果','商城道具價格提高1萬、裝備描線依稀有度顏色、金幣掉落率降低20%','稱號附加能力，選擇鍵下方顯示簡易描述','所有裝備（24件）套用專屬美術圖']};
+const NOTICE={version:'v4.2.4',date:'2026-12-18',items:['戰鬥UI再縮小、怪物更小、小地圖更清晰、掉落道具輪廓線','主畫面不顯示成就列表','修正改名卡價格標示為 60000','寵物在商城與地圖完整呈現（描邊不被背景吃掉）','部分怪物指向型攻擊/衝鋒、稱號選項顯示完成條件','寵物功能實裝強化、商城寵物美術圖、成就附完成條件','10分鐘BOSS登場清場、BOSS特殊強力技能、擊敗即關卡結算','技能特效範圍與呈現加強，遠處也有效果','商城道具價格提高1萬、裝備描線依稀有度顏色、金幣掉落率降低20%','稱號附加能力，選擇鍵下方顯示簡易描述']};
 let noticeShown=false;
 function showNotice(){if(noticeShown||!restoreDone)return;noticeShown=true;try{
 let hide='';try{hide=localStorage.getItem('hnotice')||''}catch(e){}
@@ -1588,7 +1588,7 @@ halo(q.x,cy,17,'#ffd23f',.55);x.save();x.translate(q.x,cy);x.scale(sq2,1);
 x.beginPath();x.arc(0,0,11,0,7);x.fillStyle='#ffd23f';x.fill();x.strokeStyle='#c8a02a';x.lineWidth=2.2;x.stroke();
 x.beginPath();x.arc(0,0,7,0,7);x.strokeStyle='#c8a02a';x.lineWidth=1.4;x.stroke();
 x.fillStyle='#a87e14';x.font='bold 11px system-ui';x.textAlign='center';x.fillText('$',0,4);x.restore()}
-for(const q of g.gems){shadow(q.x,q.y+8,9,3.5,.3);const gy=q.y+Math.sin(g.t*6+q.x)*2;halo(q.x,gy,15,'#ff9fbd',.5);const gim=DROPIMG.gem;if(gim.complete&&gim.width){const h=26,w=h*gim.width/gim.height;x.drawImage(gim,q.x-w/2,gy-h/2,w,h);continue}x.save();x.translate(q.x,gy);x.rotate(g.t*2+q.x);x.fillStyle='#ff9fbd';for(let i=0;i<5;i++){x.rotate(1.257);x.beginPath();x.ellipse(0,-5.5,3.6,5.5,0,0,7);x.fill()}x.fillStyle='#ffe27a';x.beginPath();x.arc(0,0,2.8,0,7);x.fill();x.restore()}for(const f of g.foes){if(f.elite){halo(f.x,f.y,f.r*2,'#ffd23f',.5);ringFx(f.x,f.y+f.r*.9,f.r*1.25,'#ffd23f',-g.t*2.4);
+for(const q of g.gems){shadow(q.x,q.y+8,9,3.5,.3);const gy=q.y+Math.sin(g.t*6+q.x)*2;halo(q.x,gy,15,'#ff9fbd',.5);const gim=DROPIMG.gem;if(gim.complete&&gim.width){const h=26,w=h*gim.width/gim.height;x.save();x.filter='drop-shadow(1.6px 0 0 rgba(30,10,20,.9)) drop-shadow(-1.6px 0 0 rgba(30,10,20,.9)) drop-shadow(0 1.6px 0 rgba(30,10,20,.9)) drop-shadow(0 -1.6px 0 rgba(30,10,20,.9))';x.drawImage(gim,q.x-w/2,gy-h/2,w,h);x.restore();continue}x.save();x.translate(q.x,gy);x.rotate(g.t*2+q.x);x.fillStyle='#ff9fbd';for(let i=0;i<5;i++){x.rotate(1.257);x.beginPath();x.ellipse(0,-5.5,3.6,5.5,0,0,7);x.fill()}x.fillStyle='#ffe27a';x.beginPath();x.arc(0,0,2.8,0,7);x.fill();x.restore()}for(const f of g.foes){if(f.elite){halo(f.x,f.y,f.r*2,'#ffd23f',.5);ringFx(f.x,f.y+f.r*.9,f.r*1.25,'#ffd23f',-g.t*2.4);
 txtB('精英・'+f.affix,f.x,f.y-f.r-18,15,'#ffd23f');if(f.shield>0){x.strokeStyle='rgba(140,210,255,.85)';x.lineWidth=3;x.beginPath();x.arc(f.x,f.y,f.r+9,-1.57,-1.57+6.283*Math.min(1,f.shield/(f.max*.8)));x.stroke()}}
 if(f.boss||f.mini){halo(f.x,f.y,f.r*2.2,'#ff2a4d',.5);ringFx(f.x,f.y+f.r,f.r*1.2,'#ff5068',g.t*2)}const w=Math.sin(g.t*12+f.max+f.v),lift=f.fly?10+w*4:Math.abs(w)*2;
 if(!cfg.low){x.save();x.globalCompositeOperation='lighter';x.globalAlpha=f.boss||f.mini||f.elite?.5:.3;
@@ -1663,7 +1663,7 @@ booms();x.restore();ambient();
 
 const box=(a,b,w,h,c,r=h/2)=>{x.fillStyle=c;x.beginPath();x.roundRect(a,b,Math.max(0,w),h,Math.min(r,Math.max(0,w)/2));x.fill()};
 const bar=(a,b,w,v,c1,c2,label)=>{v=Math.max(0,Math.min(1,v));box(a-2,b-2,w+4,22,'#ffe3a3');box(a,b,w,18,'#3a1f28');const gr=x.createLinearGradient(0,b,0,b+18);gr.addColorStop(0,c1);gr.addColorStop(1,c2);if(v>0){box(a,b,w*v,18,gr);box(a+4,b+3,w*v-8,4,'#ffffff55')}x.lineWidth=3;x.strokeStyle='#000a';x.font='bold 13px system-ui';x.textAlign='center';x.strokeText(label,a+w/2,b+10);txt(label,a+w/2,b+10,13);x.font='13px system-ui'};
-const HW=Math.min(W-90,248),L=6;box(L,4,HW,84,'#0b2f28c8',13);x.strokeStyle='#ffe3a388';x.lineWidth=1.6;x.stroke();
+const HW=Math.min(W-90,196),L=6;box(L,4,HW,68,'#0b2f28c8',13);x.strokeStyle='#ffe3a388';x.lineWidth=1.6;x.stroke();
 box(L+6,10,40,34,'#d93a6a',10);txt('Lv',L+26,19,10);txt(g.lv,L+26,34,17);
 bar(L+54,11,HW-62,g.hp/g.maxhp,'#ff8fab','#d92f5f',`體力 ${Math.ceil(Math.max(0,g.hp))}/${g.maxhp}`);
 bar(L+54,31,HW-62,g.xp/g.need,'#a5f3cf','#229d70',`經驗 ${g.xp}/${g.need}`);
